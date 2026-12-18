@@ -1,0 +1,297 @@
+{
+  "source": "/workspace/career/portfolio/classroom-evidence-studio/ux/tokens.json",
+  "version": "1.0.0-3tier",
+  "css_prefix": "--ces-",
+  "source_sha256": "e1655740069d93ce624d9b390528a8811a8ef9e100c6c02e16007e5cd12fa9ba",
+  "compiled_at_utc": "2026-12-18T18:59:47.251580+00:00",
+  "tier_counts": {
+    "primitive": 74,
+    "semantic": 60,
+    "component": 93
+  },
+  "total_tokens": 227,
+  "expected_counts_match": true,
+  "unresolved_count": 0,
+  "circular_count": 0,
+  "tier_direction_violations": 0,
+  "raw_hex_in_semantic_or_component": 0,
+  "css_var_collisions": 0,
+  "wcag_22_aa": {
+    "pairs_audited": 30,
+    "pairs_passed": 30,
+    "min_ratio": 4.84,
+    "pairs": [
+      {
+        "pair": "Primary CTA text on primary spruce",
+        "foreground": "#FFFFFF",
+        "background": "#0F6A5B",
+        "computed_ratio": 6.5,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Primary CTA text on hover spruce",
+        "foreground": "#FFFFFF",
+        "background": "#0A5044",
+        "computed_ratio": 9.36,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Primary CTA text on active spruce",
+        "foreground": "#FFFFFF",
+        "background": "#073D34",
+        "computed_ratio": 12.17,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Secondary CTA text on card",
+        "foreground": "#182026",
+        "background": "#FFFFFF",
+        "computed_ratio": 16.49,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Secondary CTA border on card",
+        "foreground": "#68737E",
+        "background": "#FFFFFF",
+        "computed_ratio": 4.84,
+        "required": 3.0,
+        "category": "ui_component",
+        "status": "pass"
+      },
+      {
+        "pair": "Danger CTA text on crimson",
+        "foreground": "#FFFFFF",
+        "background": "#B91C2E",
+        "computed_ratio": 6.43,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Heading ink on alabaster page",
+        "foreground": "#182026",
+        "background": "#FAF9F6",
+        "computed_ratio": 15.66,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Body ink on alabaster page",
+        "foreground": "#2D3741",
+        "background": "#FAF9F6",
+        "computed_ratio": 11.5,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Body ink on white card",
+        "foreground": "#2D3741",
+        "background": "#FFFFFF",
+        "computed_ratio": 12.11,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Muted text on alabaster page",
+        "foreground": "#4E5A65",
+        "background": "#FAF9F6",
+        "computed_ratio": 6.71,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Muted text on white card",
+        "foreground": "#4E5A65",
+        "background": "#FFFFFF",
+        "computed_ratio": 7.06,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Portfolio bar text on dark ink",
+        "foreground": "#FFFFFF",
+        "background": "#182026",
+        "computed_ratio": 16.49,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Portfolio bar Eval CTA text on spruce",
+        "foreground": "#FFFFFF",
+        "background": "#0F6A5B",
+        "computed_ratio": 6.5,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Input border on white input",
+        "foreground": "#68737E",
+        "background": "#FFFFFF",
+        "computed_ratio": 4.84,
+        "required": 3.0,
+        "category": "ui_component",
+        "status": "pass"
+      },
+      {
+        "pair": "Input placeholder on white input",
+        "foreground": "#4E5A65",
+        "background": "#FFFFFF",
+        "computed_ratio": 7.06,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Focus ring on white card",
+        "foreground": "#0F6A5B",
+        "background": "#FFFFFF",
+        "computed_ratio": 6.5,
+        "required": 3.0,
+        "category": "focus_indicator",
+        "status": "pass"
+      },
+      {
+        "pair": "Focus ring on alabaster page",
+        "foreground": "#0F6A5B",
+        "background": "#FAF9F6",
+        "computed_ratio": 6.17,
+        "required": 3.0,
+        "category": "focus_indicator",
+        "status": "pass"
+      },
+      {
+        "pair": "Focus ring on dark portfolio bar",
+        "foreground": "#FFFFFF",
+        "background": "#182026",
+        "computed_ratio": 16.49,
+        "required": 3.0,
+        "category": "focus_indicator",
+        "status": "pass"
+      },
+      {
+        "pair": "Trust badge text on footer surface",
+        "foreground": "#2D3741",
+        "background": "#EFECE5",
+        "computed_ratio": 10.26,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Pass / Synced badge text on success surface",
+        "foreground": "#166534",
+        "background": "#ECFDF5",
+        "computed_ratio": 6.77,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Pass / Synced badge border on white card",
+        "foreground": "#15803D",
+        "background": "#FFFFFF",
+        "computed_ratio": 5.02,
+        "required": 3.0,
+        "category": "ui_component",
+        "status": "pass"
+      },
+      {
+        "pair": "Caution / Offline badge text on caution surface",
+        "foreground": "#854D0E",
+        "background": "#FEF9C3",
+        "computed_ratio": 6.38,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Caution badge border on white card",
+        "foreground": "#A16207",
+        "background": "#FFFFFF",
+        "computed_ratio": 4.92,
+        "required": 3.0,
+        "category": "ui_component",
+        "status": "pass"
+      },
+      {
+        "pair": "Danger / Refusal badge text on danger surface",
+        "foreground": "#B91C2E",
+        "background": "#FEF2F2",
+        "computed_ratio": 5.87,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Info / Standard pill text on info surface",
+        "foreground": "#1E40AF",
+        "background": "#EFF6FF",
+        "computed_ratio": 8.01,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Parent play-tip label on spruce tint",
+        "foreground": "#0A5044",
+        "background": "#E8F5F1",
+        "computed_ratio": 8.36,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Eval drawer Ollama slot text on info tint",
+        "foreground": "#1E40AF",
+        "background": "#EFF6FF",
+        "computed_ratio": 8.01,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Eval drawer 4-step process numeral on spruce tint",
+        "foreground": "#0A5044",
+        "background": "#E8F5F1",
+        "computed_ratio": 8.36,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Toast message on dark toast surface",
+        "foreground": "#FFFFFF",
+        "background": "#182026",
+        "computed_ratio": 16.49,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      },
+      {
+        "pair": "Slide footer trust badge on slide canvas",
+        "foreground": "#4E5A65",
+        "background": "#FAF9F6",
+        "computed_ratio": 6.71,
+        "required": 4.5,
+        "category": "normal_text",
+        "status": "pass"
+      }
+    ]
+  },
+  "status": "pass"
+}

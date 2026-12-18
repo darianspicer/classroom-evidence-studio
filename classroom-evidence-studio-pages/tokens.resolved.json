@@ -1,0 +1,1380 @@
+{
+  "_meta": {
+    "source": "/workspace/career/portfolio/classroom-evidence-studio/ux/tokens.json",
+    "name": "Classroom Evidence Studio Design System",
+    "version": "1.0.0-3tier",
+    "css_prefix": "--ces-",
+    "source_sha256": "e1655740069d93ce624d9b390528a8811a8ef9e100c6c02e16007e5cd12fa9ba",
+    "compiled_at_utc": "2026-12-18T18:59:47.251580+00:00",
+    "tier_counts": {
+      "primitive": 74,
+      "semantic": 60,
+      "component": 93
+    },
+    "total_tokens": 227
+  },
+  "tokens": {
+    "primitive.color.brand.spruce-700": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-primitive-color-brand-spruce-700",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.brand.spruce-800": {
+      "value": "#0A5044",
+      "css_var": "--ces-primitive-color-brand-spruce-800",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.brand.spruce-900": {
+      "value": "#073D34",
+      "css_var": "--ces-primitive-color-brand-spruce-900",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.brand.spruce-100": {
+      "value": "#E8F5F1",
+      "css_var": "--ces-primitive-color-brand-spruce-100",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.brand.spruce-200": {
+      "value": "#B3DCD0",
+      "css_var": "--ces-primitive-color-brand-spruce-200",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.brand.slate-800": {
+      "value": "#263B52",
+      "css_var": "--ces-primitive-color-brand-slate-800",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.brand.slate-100": {
+      "value": "#EDF2F7",
+      "css_var": "--ces-primitive-color-brand-slate-100",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.white": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-primitive-color-neutral-white",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.alabaster-50": {
+      "value": "#FAF9F6",
+      "css_var": "--ces-primitive-color-neutral-alabaster-50",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.alabaster-100": {
+      "value": "#F3F1EC",
+      "css_var": "--ces-primitive-color-neutral-alabaster-100",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.alabaster-200": {
+      "value": "#EFECE5",
+      "css_var": "--ces-primitive-color-neutral-alabaster-200",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.sand-300": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-primitive-color-neutral-sand-300",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.ink-500": {
+      "value": "#68737E",
+      "css_var": "--ces-primitive-color-neutral-ink-500",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.ink-600": {
+      "value": "#4E5A65",
+      "css_var": "--ces-primitive-color-neutral-ink-600",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.ink-700": {
+      "value": "#2D3741",
+      "css_var": "--ces-primitive-color-neutral-ink-700",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.neutral.ink-900": {
+      "value": "#182026",
+      "css_var": "--ces-primitive-color-neutral-ink-900",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.success-700": {
+      "value": "#166534",
+      "css_var": "--ces-primitive-color-status-success-700",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.success-600": {
+      "value": "#15803D",
+      "css_var": "--ces-primitive-color-status-success-600",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.success-50": {
+      "value": "#ECFDF5",
+      "css_var": "--ces-primitive-color-status-success-50",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.caution-800": {
+      "value": "#854D0E",
+      "css_var": "--ces-primitive-color-status-caution-800",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.caution-700": {
+      "value": "#A16207",
+      "css_var": "--ces-primitive-color-status-caution-700",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.caution-50": {
+      "value": "#FEF9C3",
+      "css_var": "--ces-primitive-color-status-caution-50",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.danger-700": {
+      "value": "#B91C2E",
+      "css_var": "--ces-primitive-color-status-danger-700",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.danger-800": {
+      "value": "#991B1B",
+      "css_var": "--ces-primitive-color-status-danger-800",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.danger-50": {
+      "value": "#FEF2F2",
+      "css_var": "--ces-primitive-color-status-danger-50",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.info-700": {
+      "value": "#1E40AF",
+      "css_var": "--ces-primitive-color-status-info-700",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.info-600": {
+      "value": "#2563EB",
+      "css_var": "--ces-primitive-color-status-info-600",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.color.status.info-50": {
+      "value": "#EFF6FF",
+      "css_var": "--ces-primitive-color-status-info-50",
+      "type": "color",
+      "alias": null
+    },
+    "primitive.typography.family.display": {
+      "value": "'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "css_var": "--ces-primitive-typography-family-display",
+      "type": "fontFamily",
+      "alias": null
+    },
+    "primitive.typography.family.body": {
+      "value": "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      "css_var": "--ces-primitive-typography-family-body",
+      "type": "fontFamily",
+      "alias": null
+    },
+    "primitive.typography.family.mono": {
+      "value": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+      "css_var": "--ces-primitive-typography-family-mono",
+      "type": "fontFamily",
+      "alias": null
+    },
+    "primitive.typography.size.xs": {
+      "value": "0.75rem",
+      "css_var": "--ces-primitive-typography-size-xs",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.sm": {
+      "value": "0.875rem",
+      "css_var": "--ces-primitive-typography-size-sm",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.base": {
+      "value": "1rem",
+      "css_var": "--ces-primitive-typography-size-base",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.lg": {
+      "value": "1.125rem",
+      "css_var": "--ces-primitive-typography-size-lg",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.xl": {
+      "value": "1.25rem",
+      "css_var": "--ces-primitive-typography-size-xl",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.2xl": {
+      "value": "1.5rem",
+      "css_var": "--ces-primitive-typography-size-2xl",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.3xl": {
+      "value": "2.25rem",
+      "css_var": "--ces-primitive-typography-size-3xl",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.size.4xl": {
+      "value": "3rem",
+      "css_var": "--ces-primitive-typography-size-4xl",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.typography.weight.regular": {
+      "value": "400",
+      "css_var": "--ces-primitive-typography-weight-regular",
+      "type": "fontWeight",
+      "alias": null
+    },
+    "primitive.typography.weight.medium": {
+      "value": "500",
+      "css_var": "--ces-primitive-typography-weight-medium",
+      "type": "fontWeight",
+      "alias": null
+    },
+    "primitive.typography.weight.semibold": {
+      "value": "600",
+      "css_var": "--ces-primitive-typography-weight-semibold",
+      "type": "fontWeight",
+      "alias": null
+    },
+    "primitive.typography.weight.bold": {
+      "value": "700",
+      "css_var": "--ces-primitive-typography-weight-bold",
+      "type": "fontWeight",
+      "alias": null
+    },
+    "primitive.typography.lineHeight.tight": {
+      "value": "1.2",
+      "css_var": "--ces-primitive-typography-line-height-tight",
+      "type": "number",
+      "alias": null
+    },
+    "primitive.typography.lineHeight.snug": {
+      "value": "1.35",
+      "css_var": "--ces-primitive-typography-line-height-snug",
+      "type": "number",
+      "alias": null
+    },
+    "primitive.typography.lineHeight.normal": {
+      "value": "1.5",
+      "css_var": "--ces-primitive-typography-line-height-normal",
+      "type": "number",
+      "alias": null
+    },
+    "primitive.typography.lineHeight.relaxed": {
+      "value": "1.65",
+      "css_var": "--ces-primitive-typography-line-height-relaxed",
+      "type": "number",
+      "alias": null
+    },
+    "primitive.spacing.1": {
+      "value": "4px",
+      "css_var": "--ces-primitive-spacing-1",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.2": {
+      "value": "8px",
+      "css_var": "--ces-primitive-spacing-2",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.3": {
+      "value": "12px",
+      "css_var": "--ces-primitive-spacing-3",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.4": {
+      "value": "16px",
+      "css_var": "--ces-primitive-spacing-4",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.5": {
+      "value": "20px",
+      "css_var": "--ces-primitive-spacing-5",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.6": {
+      "value": "24px",
+      "css_var": "--ces-primitive-spacing-6",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.8": {
+      "value": "32px",
+      "css_var": "--ces-primitive-spacing-8",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.12": {
+      "value": "48px",
+      "css_var": "--ces-primitive-spacing-12",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.spacing.16": {
+      "value": "64px",
+      "css_var": "--ces-primitive-spacing-16",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.radius.sm": {
+      "value": "6px",
+      "css_var": "--ces-primitive-radius-sm",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.radius.md": {
+      "value": "10px",
+      "css_var": "--ces-primitive-radius-md",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.radius.lg": {
+      "value": "14px",
+      "css_var": "--ces-primitive-radius-lg",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.radius.xl": {
+      "value": "20px",
+      "css_var": "--ces-primitive-radius-xl",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.radius.full": {
+      "value": "9999px",
+      "css_var": "--ces-primitive-radius-full",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.shadow.sm": {
+      "value": "0 1px 2px rgba(24, 32, 38, 0.06)",
+      "css_var": "--ces-primitive-shadow-sm",
+      "type": "shadow",
+      "alias": null
+    },
+    "primitive.shadow.md": {
+      "value": "0 4px 12px rgba(24, 32, 38, 0.08)",
+      "css_var": "--ces-primitive-shadow-md",
+      "type": "shadow",
+      "alias": null
+    },
+    "primitive.shadow.lg": {
+      "value": "0 16px 36px rgba(24, 32, 38, 0.14)",
+      "css_var": "--ces-primitive-shadow-lg",
+      "type": "shadow",
+      "alias": null
+    },
+    "primitive.motion.duration-fast": {
+      "value": "150ms",
+      "css_var": "--ces-primitive-motion-duration-fast",
+      "type": "duration",
+      "alias": null
+    },
+    "primitive.motion.duration-base": {
+      "value": "220ms",
+      "css_var": "--ces-primitive-motion-duration-base",
+      "type": "duration",
+      "alias": null
+    },
+    "primitive.motion.duration-reduced": {
+      "value": "0ms",
+      "css_var": "--ces-primitive-motion-duration-reduced",
+      "type": "duration",
+      "alias": null
+    },
+    "primitive.motion.easing-standard": {
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "css_var": "--ces-primitive-motion-easing-standard",
+      "type": "cubicBezier",
+      "alias": null
+    },
+    "primitive.target.wcag-min": {
+      "value": "24px",
+      "css_var": "--ces-primitive-target-wcag-min",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.target.classroom-touch": {
+      "value": "44px",
+      "css_var": "--ces-primitive-target-classroom-touch",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.breakpoint.mobile": {
+      "value": "390px",
+      "css_var": "--ces-primitive-breakpoint-mobile",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.breakpoint.tablet": {
+      "value": "768px",
+      "css_var": "--ces-primitive-breakpoint-tablet",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.breakpoint.desktop": {
+      "value": "1024px",
+      "css_var": "--ces-primitive-breakpoint-desktop",
+      "type": "dimension",
+      "alias": null
+    },
+    "primitive.breakpoint.wide": {
+      "value": "1280px",
+      "css_var": "--ces-primitive-breakpoint-wide",
+      "type": "dimension",
+      "alias": null
+    },
+    "semantic.brand.primary": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-semantic-brand-primary",
+      "type": "color",
+      "alias": "{primitive.color.brand.spruce-700}"
+    },
+    "semantic.brand.primary-hover": {
+      "value": "#0A5044",
+      "css_var": "--ces-semantic-brand-primary-hover",
+      "type": "color",
+      "alias": "{primitive.color.brand.spruce-800}"
+    },
+    "semantic.brand.primary-active": {
+      "value": "#073D34",
+      "css_var": "--ces-semantic-brand-primary-active",
+      "type": "color",
+      "alias": "{primitive.color.brand.spruce-900}"
+    },
+    "semantic.brand.primary-tint": {
+      "value": "#E8F5F1",
+      "css_var": "--ces-semantic-brand-primary-tint",
+      "type": "color",
+      "alias": "{primitive.color.brand.spruce-100}"
+    },
+    "semantic.brand.primary-border": {
+      "value": "#B3DCD0",
+      "css_var": "--ces-semantic-brand-primary-border",
+      "type": "color",
+      "alias": "{primitive.color.brand.spruce-200}"
+    },
+    "semantic.brand.secondary": {
+      "value": "#263B52",
+      "css_var": "--ces-semantic-brand-secondary",
+      "type": "color",
+      "alias": "{primitive.color.brand.slate-800}"
+    },
+    "semantic.brand.secondary-tint": {
+      "value": "#EDF2F7",
+      "css_var": "--ces-semantic-brand-secondary-tint",
+      "type": "color",
+      "alias": "{primitive.color.brand.slate-100}"
+    },
+    "semantic.surface.page": {
+      "value": "#FAF9F6",
+      "css_var": "--ces-semantic-surface-page",
+      "type": "color",
+      "alias": "{primitive.color.neutral.alabaster-50}"
+    },
+    "semantic.surface.card": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-semantic-surface-card",
+      "type": "color",
+      "alias": "{primitive.color.neutral.white}"
+    },
+    "semantic.surface.subtle": {
+      "value": "#F3F1EC",
+      "css_var": "--ces-semantic-surface-subtle",
+      "type": "color",
+      "alias": "{primitive.color.neutral.alabaster-100}"
+    },
+    "semantic.surface.footer": {
+      "value": "#EFECE5",
+      "css_var": "--ces-semantic-surface-footer",
+      "type": "color",
+      "alias": "{primitive.color.neutral.alabaster-200}"
+    },
+    "semantic.surface.header-dark": {
+      "value": "#182026",
+      "css_var": "--ces-semantic-surface-header-dark",
+      "type": "color",
+      "alias": "{primitive.color.neutral.ink-900}"
+    },
+    "semantic.text.heading": {
+      "value": "#182026",
+      "css_var": "--ces-semantic-text-heading",
+      "type": "color",
+      "alias": "{primitive.color.neutral.ink-900}"
+    },
+    "semantic.text.body": {
+      "value": "#2D3741",
+      "css_var": "--ces-semantic-text-body",
+      "type": "color",
+      "alias": "{primitive.color.neutral.ink-700}"
+    },
+    "semantic.text.muted": {
+      "value": "#4E5A65",
+      "css_var": "--ces-semantic-text-muted",
+      "type": "color",
+      "alias": "{primitive.color.neutral.ink-600}"
+    },
+    "semantic.text.on-brand": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-semantic-text-on-brand",
+      "type": "color",
+      "alias": "{primitive.color.neutral.white}"
+    },
+    "semantic.border.divider": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-semantic-border-divider",
+      "type": "color",
+      "alias": "{primitive.color.neutral.sand-300}"
+    },
+    "semantic.border.input": {
+      "value": "#68737E",
+      "css_var": "--ces-semantic-border-input",
+      "type": "color",
+      "alias": "{primitive.color.neutral.ink-500}"
+    },
+    "semantic.border.strong": {
+      "value": "#4E5A65",
+      "css_var": "--ces-semantic-border-strong",
+      "type": "color",
+      "alias": "{primitive.color.neutral.ink-600}"
+    },
+    "semantic.focus.ring-on-light": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-semantic-focus-ring-on-light",
+      "type": "color",
+      "alias": "{primitive.color.brand.spruce-700}"
+    },
+    "semantic.focus.ring-on-dark": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-semantic-focus-ring-on-dark",
+      "type": "color",
+      "alias": "{primitive.color.neutral.white}"
+    },
+    "semantic.status.success-text": {
+      "value": "#166534",
+      "css_var": "--ces-semantic-status-success-text",
+      "type": "color",
+      "alias": "{primitive.color.status.success-700}"
+    },
+    "semantic.status.success-border": {
+      "value": "#15803D",
+      "css_var": "--ces-semantic-status-success-border",
+      "type": "color",
+      "alias": "{primitive.color.status.success-600}"
+    },
+    "semantic.status.success-surface": {
+      "value": "#ECFDF5",
+      "css_var": "--ces-semantic-status-success-surface",
+      "type": "color",
+      "alias": "{primitive.color.status.success-50}"
+    },
+    "semantic.status.caution-text": {
+      "value": "#854D0E",
+      "css_var": "--ces-semantic-status-caution-text",
+      "type": "color",
+      "alias": "{primitive.color.status.caution-800}"
+    },
+    "semantic.status.caution-border": {
+      "value": "#A16207",
+      "css_var": "--ces-semantic-status-caution-border",
+      "type": "color",
+      "alias": "{primitive.color.status.caution-700}"
+    },
+    "semantic.status.caution-surface": {
+      "value": "#FEF9C3",
+      "css_var": "--ces-semantic-status-caution-surface",
+      "type": "color",
+      "alias": "{primitive.color.status.caution-50}"
+    },
+    "semantic.status.danger-text": {
+      "value": "#B91C2E",
+      "css_var": "--ces-semantic-status-danger-text",
+      "type": "color",
+      "alias": "{primitive.color.status.danger-700}"
+    },
+    "semantic.status.danger-hover": {
+      "value": "#991B1B",
+      "css_var": "--ces-semantic-status-danger-hover",
+      "type": "color",
+      "alias": "{primitive.color.status.danger-800}"
+    },
+    "semantic.status.danger-border": {
+      "value": "#B91C2E",
+      "css_var": "--ces-semantic-status-danger-border",
+      "type": "color",
+      "alias": "{primitive.color.status.danger-700}"
+    },
+    "semantic.status.danger-surface": {
+      "value": "#FEF2F2",
+      "css_var": "--ces-semantic-status-danger-surface",
+      "type": "color",
+      "alias": "{primitive.color.status.danger-50}"
+    },
+    "semantic.status.info-text": {
+      "value": "#1E40AF",
+      "css_var": "--ces-semantic-status-info-text",
+      "type": "color",
+      "alias": "{primitive.color.status.info-700}"
+    },
+    "semantic.status.info-border": {
+      "value": "#2563EB",
+      "css_var": "--ces-semantic-status-info-border",
+      "type": "color",
+      "alias": "{primitive.color.status.info-600}"
+    },
+    "semantic.status.info-surface": {
+      "value": "#EFF6FF",
+      "css_var": "--ces-semantic-status-info-surface",
+      "type": "color",
+      "alias": "{primitive.color.status.info-50}"
+    },
+    "semantic.typography.family-display": {
+      "value": "'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "css_var": "--ces-semantic-typography-family-display",
+      "type": "fontFamily",
+      "alias": "{primitive.typography.family.display}"
+    },
+    "semantic.typography.family-body": {
+      "value": "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      "css_var": "--ces-semantic-typography-family-body",
+      "type": "fontFamily",
+      "alias": "{primitive.typography.family.body}"
+    },
+    "semantic.typography.family-mono": {
+      "value": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+      "css_var": "--ces-semantic-typography-family-mono",
+      "type": "fontFamily",
+      "alias": "{primitive.typography.family.mono}"
+    },
+    "semantic.typography.size-caption": {
+      "value": "0.75rem",
+      "css_var": "--ces-semantic-typography-size-caption",
+      "type": "dimension",
+      "alias": "{primitive.typography.size.xs}"
+    },
+    "semantic.typography.size-control": {
+      "value": "0.875rem",
+      "css_var": "--ces-semantic-typography-size-control",
+      "type": "dimension",
+      "alias": "{primitive.typography.size.sm}"
+    },
+    "semantic.typography.size-body": {
+      "value": "1rem",
+      "css_var": "--ces-semantic-typography-size-body",
+      "type": "dimension",
+      "alias": "{primitive.typography.size.base}"
+    },
+    "semantic.typography.size-card-title": {
+      "value": "1.125rem",
+      "css_var": "--ces-semantic-typography-size-card-title",
+      "type": "dimension",
+      "alias": "{primitive.typography.size.lg}"
+    },
+    "semantic.typography.size-section-title": {
+      "value": "1.25rem",
+      "css_var": "--ces-semantic-typography-size-section-title",
+      "type": "dimension",
+      "alias": "{primitive.typography.size.xl}"
+    },
+    "semantic.typography.size-page-title": {
+      "value": "1.5rem",
+      "css_var": "--ces-semantic-typography-size-page-title",
+      "type": "dimension",
+      "alias": "{primitive.typography.size.2xl}"
+    },
+    "semantic.shape.radius-input": {
+      "value": "6px",
+      "css_var": "--ces-semantic-shape-radius-input",
+      "type": "dimension",
+      "alias": "{primitive.radius.sm}"
+    },
+    "semantic.shape.radius-button": {
+      "value": "10px",
+      "css_var": "--ces-semantic-shape-radius-button",
+      "type": "dimension",
+      "alias": "{primitive.radius.md}"
+    },
+    "semantic.shape.radius-card": {
+      "value": "14px",
+      "css_var": "--ces-semantic-shape-radius-card",
+      "type": "dimension",
+      "alias": "{primitive.radius.lg}"
+    },
+    "semantic.shape.radius-modal": {
+      "value": "20px",
+      "css_var": "--ces-semantic-shape-radius-modal",
+      "type": "dimension",
+      "alias": "{primitive.radius.xl}"
+    },
+    "semantic.shape.radius-pill": {
+      "value": "9999px",
+      "css_var": "--ces-semantic-shape-radius-pill",
+      "type": "dimension",
+      "alias": "{primitive.radius.full}"
+    },
+    "semantic.elevation.card": {
+      "value": "0 1px 2px rgba(24, 32, 38, 0.06)",
+      "css_var": "--ces-semantic-elevation-card",
+      "type": "shadow",
+      "alias": "{primitive.shadow.sm}"
+    },
+    "semantic.elevation.floating": {
+      "value": "0 4px 12px rgba(24, 32, 38, 0.08)",
+      "css_var": "--ces-semantic-elevation-floating",
+      "type": "shadow",
+      "alias": "{primitive.shadow.md}"
+    },
+    "semantic.elevation.overlay": {
+      "value": "0 16px 36px rgba(24, 32, 38, 0.14)",
+      "css_var": "--ces-semantic-elevation-overlay",
+      "type": "shadow",
+      "alias": "{primitive.shadow.lg}"
+    },
+    "semantic.space.card-padding": {
+      "value": "20px",
+      "css_var": "--ces-semantic-space-card-padding",
+      "type": "dimension",
+      "alias": "{primitive.spacing.5}"
+    },
+    "semantic.space.section-gap": {
+      "value": "24px",
+      "css_var": "--ces-semantic-space-section-gap",
+      "type": "dimension",
+      "alias": "{primitive.spacing.6}"
+    },
+    "semantic.space.control-gap": {
+      "value": "12px",
+      "css_var": "--ces-semantic-space-control-gap",
+      "type": "dimension",
+      "alias": "{primitive.spacing.3}"
+    },
+    "semantic.space.slide-margin": {
+      "value": "48px",
+      "css_var": "--ces-semantic-space-slide-margin",
+      "type": "dimension",
+      "alias": "{primitive.spacing.12}"
+    },
+    "semantic.a11y.min-target": {
+      "value": "24px",
+      "css_var": "--ces-semantic-a11y-min-target",
+      "type": "dimension",
+      "alias": "{primitive.target.wcag-min}"
+    },
+    "semantic.a11y.touch-target": {
+      "value": "44px",
+      "css_var": "--ces-semantic-a11y-touch-target",
+      "type": "dimension",
+      "alias": "{primitive.target.classroom-touch}"
+    },
+    "semantic.a11y.motion-fast": {
+      "value": "150ms",
+      "css_var": "--ces-semantic-a11y-motion-fast",
+      "type": "duration",
+      "alias": "{primitive.motion.duration-fast}"
+    },
+    "semantic.a11y.motion-base": {
+      "value": "220ms",
+      "css_var": "--ces-semantic-a11y-motion-base",
+      "type": "duration",
+      "alias": "{primitive.motion.duration-base}"
+    },
+    "semantic.a11y.motion-reduced": {
+      "value": "0ms",
+      "css_var": "--ces-semantic-a11y-motion-reduced",
+      "type": "duration",
+      "alias": "{primitive.motion.duration-reduced}"
+    },
+    "component.portfolio_bar.background": {
+      "value": "#182026",
+      "css_var": "--ces-component-portfolio-bar-background",
+      "type": "color",
+      "alias": "{semantic.surface.header-dark}"
+    },
+    "component.portfolio_bar.text": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-portfolio-bar-text",
+      "type": "color",
+      "alias": "{semantic.text.on-brand}"
+    },
+    "component.portfolio_bar.eval-cta-bg": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-component-portfolio-bar-eval-cta-bg",
+      "type": "color",
+      "alias": "{semantic.brand.primary}"
+    },
+    "component.portfolio_bar.eval-cta-bg-hover": {
+      "value": "#0A5044",
+      "css_var": "--ces-component-portfolio-bar-eval-cta-bg-hover",
+      "type": "color",
+      "alias": "{semantic.brand.primary-hover}"
+    },
+    "component.portfolio_bar.eval-cta-text": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-portfolio-bar-eval-cta-text",
+      "type": "color",
+      "alias": "{semantic.text.on-brand}"
+    },
+    "component.portfolio_bar.focus-ring": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-portfolio-bar-focus-ring",
+      "type": "color",
+      "alias": "{semantic.focus.ring-on-dark}"
+    },
+    "component.app_header.background": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-app-header-background",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.app_header.border": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-component-app-header-border",
+      "type": "color",
+      "alias": "{semantic.border.divider}"
+    },
+    "component.app_header.title": {
+      "value": "#182026",
+      "css_var": "--ces-component-app-header-title",
+      "type": "color",
+      "alias": "{semantic.text.heading}"
+    },
+    "component.app_header.link": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-component-app-header-link",
+      "type": "color",
+      "alias": "{semantic.brand.primary}"
+    },
+    "component.role_tabs.inactive-text": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-role-tabs-inactive-text",
+      "type": "color",
+      "alias": "{semantic.text.on-brand}"
+    },
+    "component.role_tabs.active-bg": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-role-tabs-active-bg",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.role_tabs.active-text": {
+      "value": "#182026",
+      "css_var": "--ces-component-role-tabs-active-text",
+      "type": "color",
+      "alias": "{semantic.text.heading}"
+    },
+    "component.role_tabs.radius": {
+      "value": "10px",
+      "css_var": "--ces-component-role-tabs-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-button}"
+    },
+    "component.role_tabs.min-height": {
+      "value": "44px",
+      "css_var": "--ces-component-role-tabs-min-height",
+      "type": "dimension",
+      "alias": "{semantic.a11y.touch-target}"
+    },
+    "component.button_primary.background": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-component-button-primary-background",
+      "type": "color",
+      "alias": "{semantic.brand.primary}"
+    },
+    "component.button_primary.background-hover": {
+      "value": "#0A5044",
+      "css_var": "--ces-component-button-primary-background-hover",
+      "type": "color",
+      "alias": "{semantic.brand.primary-hover}"
+    },
+    "component.button_primary.background-active": {
+      "value": "#073D34",
+      "css_var": "--ces-component-button-primary-background-active",
+      "type": "color",
+      "alias": "{semantic.brand.primary-active}"
+    },
+    "component.button_primary.text": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-button-primary-text",
+      "type": "color",
+      "alias": "{semantic.text.on-brand}"
+    },
+    "component.button_primary.radius": {
+      "value": "10px",
+      "css_var": "--ces-component-button-primary-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-button}"
+    },
+    "component.button_primary.min-height": {
+      "value": "44px",
+      "css_var": "--ces-component-button-primary-min-height",
+      "type": "dimension",
+      "alias": "{semantic.a11y.touch-target}"
+    },
+    "component.button_secondary.background": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-button-secondary-background",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.button_secondary.background-hover": {
+      "value": "#F3F1EC",
+      "css_var": "--ces-component-button-secondary-background-hover",
+      "type": "color",
+      "alias": "{semantic.surface.subtle}"
+    },
+    "component.button_secondary.border": {
+      "value": "#68737E",
+      "css_var": "--ces-component-button-secondary-border",
+      "type": "color",
+      "alias": "{semantic.border.input}"
+    },
+    "component.button_secondary.text": {
+      "value": "#182026",
+      "css_var": "--ces-component-button-secondary-text",
+      "type": "color",
+      "alias": "{semantic.text.heading}"
+    },
+    "component.button_secondary.radius": {
+      "value": "10px",
+      "css_var": "--ces-component-button-secondary-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-button}"
+    },
+    "component.button_secondary.min-height": {
+      "value": "44px",
+      "css_var": "--ces-component-button-secondary-min-height",
+      "type": "dimension",
+      "alias": "{semantic.a11y.touch-target}"
+    },
+    "component.button_danger.background": {
+      "value": "#B91C2E",
+      "css_var": "--ces-component-button-danger-background",
+      "type": "color",
+      "alias": "{semantic.status.danger-text}"
+    },
+    "component.button_danger.background-hover": {
+      "value": "#991B1B",
+      "css_var": "--ces-component-button-danger-background-hover",
+      "type": "color",
+      "alias": "{semantic.status.danger-hover}"
+    },
+    "component.button_danger.text": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-button-danger-text",
+      "type": "color",
+      "alias": "{semantic.text.on-brand}"
+    },
+    "component.button_danger.radius": {
+      "value": "10px",
+      "css_var": "--ces-component-button-danger-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-button}"
+    },
+    "component.input.background": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-input-background",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.input.border": {
+      "value": "#68737E",
+      "css_var": "--ces-component-input-border",
+      "type": "color",
+      "alias": "{semantic.border.input}"
+    },
+    "component.input.border-focus": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-component-input-border-focus",
+      "type": "color",
+      "alias": "{semantic.focus.ring-on-light}"
+    },
+    "component.input.text": {
+      "value": "#2D3741",
+      "css_var": "--ces-component-input-text",
+      "type": "color",
+      "alias": "{semantic.text.body}"
+    },
+    "component.input.placeholder": {
+      "value": "#4E5A65",
+      "css_var": "--ces-component-input-placeholder",
+      "type": "color",
+      "alias": "{semantic.text.muted}"
+    },
+    "component.input.radius": {
+      "value": "6px",
+      "css_var": "--ces-component-input-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-input}"
+    },
+    "component.card.background": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-card-background",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.card.border": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-component-card-border",
+      "type": "color",
+      "alias": "{semantic.border.divider}"
+    },
+    "component.card.padding": {
+      "value": "20px",
+      "css_var": "--ces-component-card-padding",
+      "type": "dimension",
+      "alias": "{semantic.space.card-padding}"
+    },
+    "component.card.radius": {
+      "value": "14px",
+      "css_var": "--ces-component-card-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-card}"
+    },
+    "component.card.shadow": {
+      "value": "0 1px 2px rgba(24, 32, 38, 0.06)",
+      "css_var": "--ces-component-card-shadow",
+      "type": "shadow",
+      "alias": "{semantic.elevation.card}"
+    },
+    "component.badge_trust.background": {
+      "value": "#EFECE5",
+      "css_var": "--ces-component-badge-trust-background",
+      "type": "color",
+      "alias": "{semantic.surface.footer}"
+    },
+    "component.badge_trust.border": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-component-badge-trust-border",
+      "type": "color",
+      "alias": "{semantic.border.divider}"
+    },
+    "component.badge_trust.text": {
+      "value": "#2D3741",
+      "css_var": "--ces-component-badge-trust-text",
+      "type": "color",
+      "alias": "{semantic.text.body}"
+    },
+    "component.badge_trust.radius": {
+      "value": "9999px",
+      "css_var": "--ces-component-badge-trust-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-pill}"
+    },
+    "component.badge_pass.background": {
+      "value": "#ECFDF5",
+      "css_var": "--ces-component-badge-pass-background",
+      "type": "color",
+      "alias": "{semantic.status.success-surface}"
+    },
+    "component.badge_pass.border": {
+      "value": "#15803D",
+      "css_var": "--ces-component-badge-pass-border",
+      "type": "color",
+      "alias": "{semantic.status.success-border}"
+    },
+    "component.badge_pass.text": {
+      "value": "#166534",
+      "css_var": "--ces-component-badge-pass-text",
+      "type": "color",
+      "alias": "{semantic.status.success-text}"
+    },
+    "component.badge_pass.radius": {
+      "value": "9999px",
+      "css_var": "--ces-component-badge-pass-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-pill}"
+    },
+    "component.badge_caution.background": {
+      "value": "#FEF9C3",
+      "css_var": "--ces-component-badge-caution-background",
+      "type": "color",
+      "alias": "{semantic.status.caution-surface}"
+    },
+    "component.badge_caution.border": {
+      "value": "#A16207",
+      "css_var": "--ces-component-badge-caution-border",
+      "type": "color",
+      "alias": "{semantic.status.caution-border}"
+    },
+    "component.badge_caution.text": {
+      "value": "#854D0E",
+      "css_var": "--ces-component-badge-caution-text",
+      "type": "color",
+      "alias": "{semantic.status.caution-text}"
+    },
+    "component.badge_caution.radius": {
+      "value": "9999px",
+      "css_var": "--ces-component-badge-caution-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-pill}"
+    },
+    "component.badge_danger.background": {
+      "value": "#FEF2F2",
+      "css_var": "--ces-component-badge-danger-background",
+      "type": "color",
+      "alias": "{semantic.status.danger-surface}"
+    },
+    "component.badge_danger.border": {
+      "value": "#B91C2E",
+      "css_var": "--ces-component-badge-danger-border",
+      "type": "color",
+      "alias": "{semantic.status.danger-border}"
+    },
+    "component.badge_danger.text": {
+      "value": "#B91C2E",
+      "css_var": "--ces-component-badge-danger-text",
+      "type": "color",
+      "alias": "{semantic.status.danger-text}"
+    },
+    "component.badge_danger.radius": {
+      "value": "9999px",
+      "css_var": "--ces-component-badge-danger-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-pill}"
+    },
+    "component.badge_info.background": {
+      "value": "#EFF6FF",
+      "css_var": "--ces-component-badge-info-background",
+      "type": "color",
+      "alias": "{semantic.status.info-surface}"
+    },
+    "component.badge_info.border": {
+      "value": "#2563EB",
+      "css_var": "--ces-component-badge-info-border",
+      "type": "color",
+      "alias": "{semantic.status.info-border}"
+    },
+    "component.badge_info.text": {
+      "value": "#1E40AF",
+      "css_var": "--ces-component-badge-info-text",
+      "type": "color",
+      "alias": "{semantic.status.info-text}"
+    },
+    "component.badge_info.radius": {
+      "value": "9999px",
+      "css_var": "--ces-component-badge-info-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-pill}"
+    },
+    "component.toast.background": {
+      "value": "#182026",
+      "css_var": "--ces-component-toast-background",
+      "type": "color",
+      "alias": "{semantic.surface.header-dark}"
+    },
+    "component.toast.text": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-toast-text",
+      "type": "color",
+      "alias": "{semantic.text.on-brand}"
+    },
+    "component.toast.shadow": {
+      "value": "0 4px 12px rgba(24, 32, 38, 0.08)",
+      "css_var": "--ces-component-toast-shadow",
+      "type": "shadow",
+      "alias": "{semantic.elevation.floating}"
+    },
+    "component.toast.radius": {
+      "value": "10px",
+      "css_var": "--ces-component-toast-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-button}"
+    },
+    "component.modal.background": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-modal-background",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.modal.border": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-component-modal-border",
+      "type": "color",
+      "alias": "{semantic.border.divider}"
+    },
+    "component.modal.radius": {
+      "value": "20px",
+      "css_var": "--ces-component-modal-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-modal}"
+    },
+    "component.modal.shadow": {
+      "value": "0 16px 36px rgba(24, 32, 38, 0.14)",
+      "css_var": "--ces-component-modal-shadow",
+      "type": "shadow",
+      "alias": "{semantic.elevation.overlay}"
+    },
+    "component.parent_shell.frame-bg": {
+      "value": "#FAF9F6",
+      "css_var": "--ces-component-parent-shell-frame-bg",
+      "type": "color",
+      "alias": "{semantic.surface.page}"
+    },
+    "component.parent_shell.card-bg": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-parent-shell-card-bg",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.parent_shell.tip-bg": {
+      "value": "#E8F5F1",
+      "css_var": "--ces-component-parent-shell-tip-bg",
+      "type": "color",
+      "alias": "{semantic.brand.primary-tint}"
+    },
+    "component.parent_shell.tip-text": {
+      "value": "#0A5044",
+      "css_var": "--ces-component-parent-shell-tip-text",
+      "type": "color",
+      "alias": "{semantic.brand.primary-hover}"
+    },
+    "component.parent_shell.frame-radius": {
+      "value": "20px",
+      "css_var": "--ces-component-parent-shell-frame-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-modal}"
+    },
+    "component.eval_drawer.background": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-eval-drawer-background",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.eval_drawer.header-bg": {
+      "value": "#F3F1EC",
+      "css_var": "--ces-component-eval-drawer-header-bg",
+      "type": "color",
+      "alias": "{semantic.surface.subtle}"
+    },
+    "component.eval_drawer.border": {
+      "value": "#E2DFD7",
+      "css_var": "--ces-component-eval-drawer-border",
+      "type": "color",
+      "alias": "{semantic.border.divider}"
+    },
+    "component.eval_drawer.shadow": {
+      "value": "0 16px 36px rgba(24, 32, 38, 0.14)",
+      "css_var": "--ces-component-eval-drawer-shadow",
+      "type": "shadow",
+      "alias": "{semantic.elevation.overlay}"
+    },
+    "component.eval_drawer.radius": {
+      "value": "20px",
+      "css_var": "--ces-component-eval-drawer-radius",
+      "type": "dimension",
+      "alias": "{semantic.shape.radius-modal}"
+    },
+    "component.eval_drawer.gate-row-bg": {
+      "value": "#FAF9F6",
+      "css_var": "--ces-component-eval-drawer-gate-row-bg",
+      "type": "color",
+      "alias": "{semantic.surface.page}"
+    },
+    "component.eval_drawer.ollama-slot-bg": {
+      "value": "#EFF6FF",
+      "css_var": "--ces-component-eval-drawer-ollama-slot-bg",
+      "type": "color",
+      "alias": "{semantic.status.info-surface}"
+    },
+    "component.eval_drawer.ollama-slot-text": {
+      "value": "#1E40AF",
+      "css_var": "--ces-component-eval-drawer-ollama-slot-text",
+      "type": "color",
+      "alias": "{semantic.status.info-text}"
+    },
+    "component.eval_drawer.process-step-bg": {
+      "value": "#E8F5F1",
+      "css_var": "--ces-component-eval-drawer-process-step-bg",
+      "type": "color",
+      "alias": "{semantic.brand.primary-tint}"
+    },
+    "component.eval_drawer.process-step-text": {
+      "value": "#0A5044",
+      "css_var": "--ces-component-eval-drawer-process-step-text",
+      "type": "color",
+      "alias": "{semantic.brand.primary-hover}"
+    },
+    "component.deck_slide.canvas-bg": {
+      "value": "#FAF9F6",
+      "css_var": "--ces-component-deck-slide-canvas-bg",
+      "type": "color",
+      "alias": "{semantic.surface.page}"
+    },
+    "component.deck_slide.card-bg": {
+      "value": "#FFFFFF",
+      "css_var": "--ces-component-deck-slide-card-bg",
+      "type": "color",
+      "alias": "{semantic.surface.card}"
+    },
+    "component.deck_slide.accent-bar": {
+      "value": "#0F6A5B",
+      "css_var": "--ces-component-deck-slide-accent-bar",
+      "type": "color",
+      "alias": "{semantic.brand.primary}"
+    },
+    "component.deck_slide.accent-secondary": {
+      "value": "#263B52",
+      "css_var": "--ces-component-deck-slide-accent-secondary",
+      "type": "color",
+      "alias": "{semantic.brand.secondary}"
+    },
+    "component.deck_slide.title-text": {
+      "value": "#182026",
+      "css_var": "--ces-component-deck-slide-title-text",
+      "type": "color",
+      "alias": "{semantic.text.heading}"
+    },
+    "component.deck_slide.body-text": {
+      "value": "#2D3741",
+      "css_var": "--ces-component-deck-slide-body-text",
+      "type": "color",
+      "alias": "{semantic.text.body}"
+    },
+    "component.deck_slide.footer-text": {
+      "value": "#4E5A65",
+      "css_var": "--ces-component-deck-slide-footer-text",
+      "type": "color",
+      "alias": "{semantic.text.muted}"
+    },
+    "component.deck_slide.safe-margin": {
+      "value": "48px",
+      "css_var": "--ces-component-deck-slide-safe-margin",
+      "type": "dimension",
+      "alias": "{semantic.space.slide-margin}"
+    }
+  }
+}
