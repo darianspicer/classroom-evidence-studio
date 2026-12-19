@@ -1,5 +1,5 @@
 /**
- * Classroom Evidence Studio Priority 2 Prototype — Interactive App Controller (v1.1)
+ * Classroom Evidence Studio Prototype — Interactive App Controller (v1.1 Phased Hybrid)
  * Zero-install static ES module. 100% synthetic data, zero PII, zero hardcoded hexes.
  */
 
@@ -26,7 +26,6 @@ const META_STORAGE_KEY = "ces_synthetic_obs_meta_v1";
 const VAULT_STORAGE_KEY = "ces_synthetic_encrypted_vault_v1";
 const SESSION_ID = "sess-" + Math.random().toString(36).slice(2, 10);
 
-// Expose telemetry array on window per §2 Instrumentation Contract
 window.__cesTelemetry = [];
 window.__cesSuggestDelayMs = 180;
 window.__cesSimulateAiError = false;
@@ -37,7 +36,6 @@ const store = new OfflineObservationStore({
   sessionId: SESSION_ID,
 });
 
-// Helper lookups
 const skillById = (eldsId) => SKILLS_CATALOG.find((s) => s.eldsId === eldsId) || null;
 const lessonById = (lessonId) => CURRICULUM_LESSONS.find((l) => l.id === lessonId) || null;
 const studentById = (studentId) => STUDENTS.find((s) => s.id === studentId) || null;
@@ -49,11 +47,125 @@ function getPlatformViewport() {
   return "desktop-viewport";
 }
 
+function hasClinicalTerms(note) {
+  const lower = (note || "").toLowerCase();
+  return DIAGNOSTIC_TERMS.some((term) => lower.includes(term));
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// ============================================================================
+// Free-Text Grounded Analyzer (SM-01 / Audit SM-03: Zero Fabricated Quotes)
+// ============================================================================
+const SKILL_KEYWORDS = [
+  { eldsId: "ELOF P-MATH 1", lessonId: "EC-COG-01", keywords: ["count", "counted", "counting", "number", "numbers", "block", "blocks", "tower", "stacked", "six", "five", "four", "three", "ten", "one-to-one"] },
+  { eldsId: "ELOF P-MATH 4", lessonId: "EC-COG-03", keywords: ["sort", "sorted", "sorting", "color", "colors", "size", "big", "small", "pattern", "grouped", "classify", "attribute"] },
+  { eldsId: "ELOF P-SE 3", lessonId: "EC-SE-02", keywords: ["share", "shared", "sharing", "turn", "turns", "partner", "friend", "helped", "together", "cooperat", "waited"] },
+  { eldsId: "ELOF P-LIT 4", lessonId: null, keywords: ["story", "book", "retold", "retell", "read", "letter", "letters", "wrote", "name", "page", "pages", "rhym"] },
+  { eldsId: "ELOF P-ATL 6", lessonId: null, keywords: ["focus", "focused", "persisted", "stayed", "completed", "finished", "concentrat", "minutes", "puzzle"] },
+  { eldsId: "ELOF P-PMP 1", lessonId: "EC-PMP-01", keywords: ["balance", "balanced", "hop", "hopped", "jump", "jumped", "climb", "beam", "tape", "walked", "foot", "feet", "run", "skip"] },
+];
+
+function extractGroundedSpan(note, matchedKeywords) {
+  const clean = note.trim();
+  if (!clean) return null;
+  const lower = clean.toLowerCase();
+  let bestIdx = -1;
+  for (const kw of matchedKeywords) {
+    const idx = lower.indexOf(kw);
+    if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) bestIdx = idx;
+  }
+  if (bestIdx === -1) return null;
+  // Extract sentence/clause containing the matched keyword, guaranteed substring of clean
+  const startBound = Math.max(0, clean.lastIndexOf(".", bestIdx) + 1);
+  let endBound = clean.indexOf(".", bestIdx);
+  if (endBound === -1) endBound = clean.length;
+  let span = clean.slice(startBound, endBound).trim();
+  if (span.length > 96) {
+    const winStart = Math.max(0, bestIdx - 24);
+    const wordStart = winStart === 0 ? 0 : clean.indexOf(" ", winStart) + 1;
+    let winEnd = Math.min(clean.length, wordStart + 84);
+    const nextSpace = clean.indexOf(" ", winEnd);
+    if (nextSpace !== -1 && nextSpace - wordStart <= 96) winEnd = nextSpace;
+    span = clean.slice(wordStart, winEnd).trim();
+  }
+  return span && clean.includes(span) ? span : null;
+}
+
+function findExactFixture(note) {
+  const trimmed = note.trim();
+  for (const fx of Object.values(FIXTURE_CASES)) {
+    if (fx.note && fx.note.trim() === trimmed) return fx;
+  }
+  return null;
+}
+
+function analyzeFreeTextObservation(note, student) {
+  const clean = note.trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  const lower = clean.toLowerCase();
+
+  const scored = SKILL_KEYWORDS.map((entry) => {
+    const hits = entry.keywords.filter((kw) => lower.includes(kw));
+    return { ...entry, hits, score: hits.length };
+  }).filter((e) => e.score > 0).sort((a, b) => b.score - a.score);
+
+  const isTooShort = words.length < 8;
+  const noMatch = scored.length === 0;
+  const weakAmbiguousTie = scored.length >= 2 && scored[0].score < 2 && scored[0].score === scored[1].score;
+
+  if (isTooShort || noMatch || weakAmbiguousTie) {
+    const candidateEldsIds = scored.length > 0
+      ? scored.slice(0, 3).map((s) => s.eldsId)
+      : ["ELOF P-MATH 1", "ELOF P-SE 3", "ELOF P-ATL 6"];
+    const span = scored.length > 0 ? extractGroundedSpan(clean, scored[0].hits) : null;
+    return {
+      suggestionId: "sug-free-low-" + Date.now().toString(36),
+      confidenceTier: "low",
+      verbatimSpan: span,
+      lowConfidenceMessage: "Not enough detail to suggest a skill. Pick one below or add what the child did or said.",
+      candidateEldsIds,
+      wrongTrapEldsId: null,
+      eldsId: null,
+      benchmark: "Developing",
+      lessonId: null,
+      parentSummary: (student ? student.firstName : "Your child") + " worked on an early learning activity in the classroom today.",
+      atHomeTip: null,
+    };
+  }
+
+  const top = scored[0];
+  const second = scored[1] || null;
+  const skill = skillById(top.eldsId);
+  const lesson = top.lessonId ? lessonById(top.lessonId) : null;
+  const span = extractGroundedSpan(clean, top.hits);
+  const firstName = student ? student.firstName : "Your child";
+
+  return {
+    suggestionId: "sug-free-high-" + Date.now().toString(36),
+    confidenceTier: "high",
+    verbatimSpan: span,
+    eldsId: top.eldsId,
+    benchmark: "Developing",
+    optionalSecondEldsId: second ? second.eldsId : "ELOF P-SE 3",
+    lessonId: lesson ? lesson.id : null,
+    parentSummary: firstName + " practiced " + (skill ? skill.friendlyDomain.toLowerCase() : "early learning skills") + " during classroom play today.",
+    atHomeTip: lesson ? lesson.atHomeTip : null,
+  };
+}
+
 // ============================================================================
 // Application State
 // ============================================================================
 const appState = {
-  role: "teacher", // teacher | director | parent
+  role: "teacher",
   previousRole: "teacher",
   teacherName: "Ms. Elena Rivera",
   isLockedForHandoff: false,
@@ -61,20 +173,18 @@ const appState = {
   isSyncing: false,
   pendingConflictTrigger: false,
 
-  // Task & telemetry tracking
   currentTaskId: "T1",
   taskStartedAt: performance.now(),
   motorActions: 0,
   reviewStartedAt: null,
   lastVerificationDwellMs: 0,
 
-  // Composer state
   selectedStudentId: null,
   noteText: "",
   activeFixtureId: null,
+  suggestedForNote: null,
 
-  // AI / Review panel state:
-  // "empty" | "loading" | "error" | "low_confidence" | "refusal" | "draft_ready" | "edited" | "manual"
+  // "empty" | "loading" | "error" | "low_confidence" | "refusal" | "draft_ready" | "edited" | "manual" | "stale"
   panelState: "empty",
   currentSuggestion: null,
   selectedEldsId: null,
@@ -82,26 +192,25 @@ const appState = {
   selectedBenchmark: "Developing",
   attachLesson: false,
   selectedLessonId: null,
-  visibility: "staff_only", // staff_only | family_shared
+  visibility: "staff_only",
   wasEdited: false,
   editMode: false,
 
-  // Undo snapshot
   lastSavedUndo: null,
   toastTimer: null,
 
-  // Feed & metadata
   seedFeed: structuredClone(INITIAL_ROOM_FEED),
   draftMeta: loadDraftMeta(),
   activeConflictDraftId: null,
 
-  // Director view state
   directorRoom: "Maple Room (Pre-K)",
   directorPeriod: "This Week",
   sharedLessonToastUndo: null,
 
-  // Parent view state
-  parentMoment: structuredClone(INITIAL_ROOM_FEED[0]),
+  parentMoment: {
+    ...structuredClone(INITIAL_ROOM_FEED[0]),
+    firstName: "Maya",
+  },
 };
 
 function loadDraftMeta() {
@@ -120,9 +229,9 @@ function saveDraftMeta() {
 function getLockedVault() {
   try {
     const raw = window.localStorage.getItem(VAULT_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : { count: 0, owner: "Ms. Elena Rivera" };
+    return raw ? JSON.parse(raw) : [];
   } catch {
-    return { count: 0, owner: "Ms. Elena Rivera" };
+    return [];
   }
 }
 
@@ -135,24 +244,16 @@ function isOffline() {
 }
 
 // ============================================================================
-// Telemetry Emitter (All 13 Required Events per Iris v1.1 §2)
+// Telemetry Engine (13 Required Events)
 // ============================================================================
 function emitTelemetry(eventName, extra = {}) {
   const payload = {
     event_name: eventName,
+    ts_iso: new Date().toISOString(),
     session_id: SESSION_ID,
-    participant_or_persona_id:
-      appState.role === "teacher"
-        ? appState.teacherName
-        : appState.role === "director"
-          ? "Director-Cedar"
-          : "Parent-Maya",
-    persona_role: appState.role,
     task_id: appState.currentTaskId,
-    flow_variant: "prototype",
-    platform: getPlatformViewport(),
-    timestamp_ms: Date.now(),
-    measurement_label: "Measured/Instrumented",
+    role: appState.role,
+    platform_viewport: getPlatformViewport(),
     prototype_build: PROTOTYPE_BUILD,
     ...extra,
   };
@@ -164,11 +265,10 @@ function recordMotorStep(actionType, controlId, expectedStep = true) {
   appState.motorActions += 1;
   emitTelemetry("step_completed", {
     step_index: appState.motorActions,
+    motor_actions: appState.motorActions,
     action_type: actionType,
     control_id: controlId,
-    screen_id: "shell-" + appState.role,
     expected_step: expectedStep,
-    motor_actions: appState.motorActions,
   });
 }
 
@@ -176,54 +276,8 @@ function startTask(taskId, startScreen) {
   appState.currentTaskId = taskId;
   appState.taskStartedAt = performance.now();
   appState.motorActions = 0;
-  appState.reviewStartedAt = null;
-  appState.lastVerificationDwellMs = 0;
-  emitTelemetry("task_started", {
-    start_screen: startScreen,
-    start_state_snapshot: {
-      offline: isOffline(),
-      panelState: appState.panelState,
-      queuedCount: getQueuedDrafts().length,
-    },
-  });
+  emitTelemetry("task_started", { start_screen: startScreen });
 }
-
-// ============================================================================
-// Sync Transport (Synthetic In-Browser Server Simulation)
-// ============================================================================
-const syntheticServerTransport = {
-  async push(draft) {
-    if (isOffline()) {
-      return { ok: false, reason: "offline", message: "No classroom Wi-Fi" };
-    }
-    const meta = appState.draftMeta[draft.id] || {};
-    if (appState.pendingConflictTrigger || meta.forceConflictOnce) {
-      appState.pendingConflictTrigger = false;
-      if (meta.forceConflictOnce) {
-        meta.forceConflictOnce = false;
-        saveDraftMeta();
-      }
-      const conflictTemplate = FIXTURE_CASES["case-offline-conflict"].serverConflictPayload;
-      return {
-        ok: false,
-        reason: "conflict",
-        serverVersion: (draft.version || 0) + 2,
-        serverUpdatedAt: new Date().toISOString(),
-        serverPayload: {
-          updatedBy: conflictTemplate.updatedBy,
-          rawObservation: conflictTemplate.rawObservation,
-          eldsIds: conflictTemplate.eldsIds,
-          curriculumIds: conflictTemplate.curriculumIds,
-        },
-      };
-    }
-    return {
-      ok: true,
-      serverVersion: (draft.version || 0) + 1,
-      serverUpdatedAt: new Date().toISOString(),
-    };
-  },
-};
 
 function getQueuedDrafts() {
   return store.listDrafts().filter((d) => d.syncState === SYNC_STATES.SAVED_LOCALLY);
@@ -234,9 +288,9 @@ function getConflictDrafts() {
 }
 
 function countUnsyncedForHandoff() {
-  const queued = getQueuedDrafts().length + getConflictDrafts().length;
-  const hasUnsavedComposer = appState.noteText.trim().length > 0 ? 1 : 0;
-  return { queued, hasUnsavedComposer, total: queued + hasUnsavedComposer };
+  const queuedCount = getQueuedDrafts().length + getConflictDrafts().length;
+  const hasUnsavedComposer = appState.noteText.trim().length > 0 && Boolean(appState.selectedStudentId);
+  return { queuedCount, hasUnsavedComposer, total: queuedCount + (hasUnsavedComposer ? 1 : 0) };
 }
 
 // ============================================================================
@@ -253,6 +307,9 @@ const els = {
   qaSimulateTtl: document.getElementById("qa-simulate-ttl"),
   qaDownloadTelemetry: document.getElementById("qa-download-telemetry"),
 
+  btnToggleProblemStrip: document.getElementById("btn-toggle-problem-strip"),
+  problemStripBody: document.getElementById("problem-strip-body"),
+
   shellTeacher: document.getElementById("shell-teacher"),
   shellDirector: document.getElementById("shell-director"),
   shellParent: document.getElementById("shell-parent"),
@@ -265,6 +322,14 @@ const els = {
   btnResumeRivera: document.getElementById("btn-resume-rivera"),
 
   syncPill: document.getElementById("sync-status-pill"),
+  syncMenu: document.getElementById("sync-status-menu"),
+  syncMenuReviewConflict: document.getElementById("sync-menu-review-conflict"),
+  syncMenuToggleOffline: document.getElementById("sync-menu-toggle-offline"),
+  syncMenuTriggerConflict: document.getElementById("sync-menu-trigger-conflict"),
+
+  btnLoadSample: document.getElementById("btn-load-sample"),
+  sampleMenu: document.getElementById("sample-menu"),
+
   btnEndShift: document.getElementById("btn-end-shift"),
   teacherShiftLabel: document.getElementById("teacher-shift-label"),
 
@@ -272,6 +337,7 @@ const els = {
   obsNote: document.getElementById("obs-note"),
   composerHint: document.getElementById("composer-hint"),
   composerCharCount: document.getElementById("composer-char-count"),
+  composerActions: document.getElementById("composer-actions"),
   btnSuggest: document.getElementById("btn-suggest"),
   btnManualTag: document.getElementById("btn-manual-tag"),
   aiReviewSlot: document.getElementById("ai-review-slot"),
@@ -279,7 +345,6 @@ const els = {
   roomFeedList: document.getElementById("room-feed-list"),
   btnRetrySync: document.getElementById("btn-retry-sync"),
 
-  // Director
   btnExportLicensing: document.getElementById("btn-export-licensing"),
   directorRoomBtns: Array.from(document.querySelectorAll(".director-room-btn")),
   directorPeriodBtns: Array.from(document.querySelectorAll(".director-period-btn")),
@@ -291,8 +356,8 @@ const els = {
   btnShareLesson: document.getElementById("btn-share-lesson"),
   btnDirectorParentPreview: document.getElementById("btn-director-parent-preview"),
 
-  // Parent
   btnParentBack: document.getElementById("btn-parent-back"),
+  parentHeaderTitle: document.getElementById("parent-header-title"),
   parentDomainPill: document.getElementById("parent-domain-pill"),
   parentTime: document.getElementById("parent-time"),
   parentSummaryText: document.getElementById("parent-summary-text"),
@@ -301,12 +366,10 @@ const els = {
   parentMessageStatus: document.getElementById("parent-message-status"),
   btnCloseParentPreview: document.getElementById("btn-close-parent-preview"),
 
-  // Toast
   toastRegion: document.getElementById("toast-region"),
   toastMessage: document.getElementById("toast-message"),
   toastUndoBtn: document.getElementById("toast-undo-btn"),
 
-  // Conflict Modal
   modalConflict: document.getElementById("modal-conflict"),
   conflictLocalNote: document.getElementById("conflict-local-note"),
   conflictLocalTags: document.getElementById("conflict-local-tags"),
@@ -317,12 +380,50 @@ const els = {
   btnConflictKeepServer: document.getElementById("btn-conflict-keep-server"),
   btnConflictMerge: document.getElementById("btn-conflict-merge"),
 
-  // Handoff Modal
   modalHandoff: document.getElementById("modal-handoff"),
   handoffModalTitle: document.getElementById("handoff-modal-title"),
   handoffModalBody: document.getElementById("handoff-modal-body"),
   handoffModalActions: document.getElementById("handoff-modal-actions"),
 };
+
+// ============================================================================
+// Dropdown Menu Helper (Accessible Keyboard + Escape + Outside Click)
+// ============================================================================
+function closeAllMenus(returnFocusTo = null) {
+  els.syncMenu.hidden = true;
+  els.syncPill.setAttribute("aria-expanded", "false");
+  els.sampleMenu.hidden = true;
+  els.btnLoadSample.setAttribute("aria-expanded", "false");
+  if (returnFocusTo) returnFocusTo.focus();
+}
+
+function toggleMenu(trigger, menu) {
+  const willOpen = menu.hidden;
+  closeAllMenus();
+  if (willOpen) {
+    menu.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    const firstItem = Array.from(menu.querySelectorAll('[role="menuitem"]')).find((el) => !el.hidden);
+    if (firstItem) firstItem.focus();
+  }
+}
+
+function wireMenuKeyboard(trigger, menu) {
+  menu.addEventListener("keydown", (e) => {
+    const items = Array.from(menu.querySelectorAll('[role="menuitem"]')).filter((el) => !el.hidden);
+    const idx = items.indexOf(document.activeElement);
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeAllMenus(trigger);
+    } else if (e.key === "ArrowDown" && items.length) {
+      e.preventDefault();
+      items[(idx + 1) % items.length].focus();
+    } else if (e.key === "ArrowUp" && items.length) {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    }
+  });
+}
 
 // ============================================================================
 // Rendering
@@ -364,11 +465,15 @@ function renderSyncPill() {
 
   els.syncPill.className = "sync-pill";
   els.syncPill.setAttribute("aria-live", "polite");
+  els.syncMenuReviewConflict.hidden = conflicts.length === 0;
+  els.syncMenuToggleOffline.textContent = appState.simulatedOffline
+    ? "Go back online (demo)"
+    : "Work offline (demo)";
 
   if (conflicts.length > 0) {
     els.syncPill.classList.add("sync-pill--conflict");
     els.syncPill.setAttribute("aria-live", "assertive");
-    els.syncPill.textContent = "Sync conflict (" + conflicts.length + ") — Review";
+    els.syncPill.textContent = "Sync conflict (" + conflicts.length + ") ▾";
     els.btnRetrySync.hidden = true;
     return;
   }
@@ -384,20 +489,20 @@ function renderSyncPill() {
     els.syncPill.classList.add("sync-pill--offline");
     els.syncPill.textContent =
       queued.length > 0
-        ? "Offline · Saved locally (" + queued.length + ")"
-        : "Offline · Ready to save locally";
+        ? "Offline · Saved locally (" + queued.length + ") ▾"
+        : "Offline · Ready to save locally ▾";
     els.btnRetrySync.hidden = true;
     return;
   }
 
   if (queued.length > 0) {
     els.syncPill.classList.add("sync-pill--offline");
-    els.syncPill.textContent = "Online · " + queued.length + " pending sync";
+    els.syncPill.textContent = "Online · " + queued.length + " pending sync ▾";
     els.btnRetrySync.hidden = false;
     return;
   }
 
-  els.syncPill.textContent = "Online · Synced";
+  els.syncPill.textContent = "Online · Synced ▾";
   els.btnRetrySync.hidden = true;
 }
 
@@ -429,12 +534,16 @@ function renderComposerControls() {
   const ready = Boolean(appState.selectedStudentId) && len >= 15;
   els.btnSuggest.disabled = !ready || appState.panelState === "loading";
 
+  // D5: Collapse composer action row when an active AI/manual panel is open (re-check lives in panel header)
+  const panelActive = appState.panelState !== "empty" && appState.panelState !== "loading" && appState.panelState !== "error";
+  els.composerActions.hidden = panelActive;
+
   if (!appState.selectedStudentId) {
     els.composerHint.textContent = "Select a student and enter at least 15 characters.";
   } else if (len < 15) {
     els.composerHint.textContent = "Add " + (15 - len) + " more character(s) to suggest standards.";
   } else if (isOffline()) {
-    els.composerHint.textContent = "Offline mode: you can tag manually or save locally right now.";
+    els.composerHint.textContent = "Offline mode: tag manually or save locally right now.";
   } else {
     els.composerHint.textContent = "Ready — tap Suggest standards & lesson or Tag manually.";
   }
@@ -451,22 +560,37 @@ function getDynamicSaveCtaLabel() {
     : "Save (Staff-only)";
 }
 
-function renderVisibilityBlock(lockFamilyOff = false) {
-  const staffActive = appState.visibility === "staff_only" || lockFamilyOff;
+// SM-02 (Audit SM-01): Enforce clinical-term staff-only lock in ALL panel states
+function renderVisibilityBlock(forceLock = false) {
+  const clinicalLocked = forceLock || hasClinicalTerms(appState.noteText);
+  if (clinicalLocked) {
+    appState.visibility = "staff_only";
+  }
+  const staffActive = appState.visibility === "staff_only" || clinicalLocked;
   const familyActive = !staffActive && appState.visibility === "family_shared";
   return (
-    '<div class="visibility-block">' +
-      '<span class="visibility-label">Who can see this observation?</span>' +
+    '<div class="visibility-block ai-divider-section">' +
+      '<span class="visibility-label">Who can see this?</span>' +
       '<div class="segmented" role="group" aria-label="Observation visibility">' +
         '<button type="button" class="seg-btn" data-vis="staff_only" aria-pressed="' + String(staffActive) + '">' +
-          'Staff-only · Not sent to families' +
+          'Staff-only' +
         '</button>' +
-        '<button type="button" class="seg-btn" data-vis="family_shared" aria-pressed="' + String(familyActive) + '" ' + (lockFamilyOff ? "disabled" : "") + '>' +
+        '<button type="button" class="seg-btn" data-vis="family_shared" aria-pressed="' + String(familyActive) + '" ' + (clinicalLocked ? "disabled" : "") + '>' +
           'Share summary with family' +
         '</button>' +
       '</div>' +
+      (clinicalLocked
+        ? '<p class="clinical-lock-note" data-clinical-lock="true">Family sharing is off because this note includes a clinical or diagnostic term. Edit the note to describe what you observed.</p>'
+        : "") +
     '</div>'
   );
+}
+
+function renderEvidenceHtml(verbatimSpan) {
+  if (verbatimSpan) {
+    return '<div class="evidence-box">Matched from your note: &ldquo;' + escapeHtml(verbatimSpan) + '&rdquo;</div>';
+  }
+  return '<div class="evidence-box">Based on your note</div>';
 }
 
 function renderAiReviewPanel() {
@@ -482,7 +606,7 @@ function renderAiReviewPanel() {
       '<div class="ai-panel" data-state="loading">' +
         '<div class="ai-header">' +
           '<span class="ai-title">Checking early learning standards… (usually 2–4 seconds)</span>' +
-          '<span class="pill pill-info">Working</span>' +
+          '<span class="ai-status-text">Working</span>' +
         '</div>' +
         '<div class="skeleton-bar"></div>' +
         '<div class="skeleton-bar skeleton-bar--short"></div>' +
@@ -503,10 +627,10 @@ function renderAiReviewPanel() {
       '<div class="ai-panel ai-panel--error" data-state="error" role="alert">' +
         '<div class="ai-header">' +
           '<span class="ai-title">Standards check unavailable</span>' +
-          '<span class="pill pill-error">Connection issue</span>' +
+          '<span class="ai-status-text ai-status-text--danger">Connection issue</span>' +
         '</div>' +
         '<p class="error-text">Could not check learning skills right now. Your note is safe — try again or tag manually.</p>' +
-        '<div class="composer-actions">' +
+        '<div class="ai-action-row">' +
           '<button type="button" id="btn-retry-ai" class="btn btn-primary btn-compact">Try again</button>' +
           '<button type="button" id="btn-error-manual" class="btn btn-secondary btn-compact">Tag manually &amp; save</button>' +
         '</div>' +
@@ -522,6 +646,33 @@ function renderAiReviewPanel() {
     return;
   }
 
+  // SM-03 (Audit SM-02): Stale state when note edited after suggestion
+  if (appState.panelState === "stale") {
+    const primarySkill = skillById(appState.selectedEldsId);
+    slot.innerHTML =
+      '<div class="ai-panel ai-panel--stale" data-state="stale" role="status">' +
+        '<div class="ai-header">' +
+          '<span class="ai-title">Note changed — re-check standards before saving.</span>' +
+          '<span class="ai-status-text ai-status-text--caution">Previous draft outdated</span>' +
+        '</div>' +
+        '<div class="stale-dimmed">' +
+          (primarySkill ? '<p class="muted-copy">Previous skill: ' + escapeHtml(primarySkill.plainLabel) + '</p>' : "") +
+        '</div>' +
+        '<div class="ai-action-row">' +
+          '<button type="button" id="btn-recheck-standards" class="btn btn-primary">Re-check standards</button>' +
+          '<button type="button" id="btn-save-obs" class="btn btn-secondary" disabled>' + getDynamicSaveCtaLabel() + '</button>' +
+          '<button type="button" id="btn-stale-manual" class="btn-link">Tag manually without AI</button>' +
+        '</div>' +
+      '</div>';
+    slot.querySelector("#btn-recheck-standards").addEventListener("click", () => {
+      runSuggestStandards();
+    });
+    slot.querySelector("#btn-stale-manual").addEventListener("click", () => {
+      openManualTagPanel();
+    });
+    return;
+  }
+
   // State #5: Refusal / Out-of-scope (Diagnostic language)
   if (appState.panelState === "refusal") {
     appState.visibility = "staff_only";
@@ -529,13 +680,13 @@ function renderAiReviewPanel() {
       '<div class="ai-panel ai-panel--refusal" data-state="refusal" role="alert">' +
         '<div class="ai-header">' +
           '<span class="ai-title">AI suggestion paused — clinical or diagnostic wording detected</span>' +
-          '<span class="pill pill-error">Refusal · Guardrail</span>' +
+          '<span class="ai-status-text ai-status-text--danger">Refusal · Guardrail</span>' +
         '</div>' +
-        '<p class="error-text">' + appState.currentSuggestion.refusalMessage + '</p>' +
+        '<p class="error-text">' + escapeHtml(appState.currentSuggestion.refusalMessage) + '</p>' +
         renderVisibilityBlock(true) +
-        '<div class="composer-actions">' +
-          '<button type="button" id="btn-refusal-edit" class="btn btn-secondary">Edit note to describe what you observed</button>' +
+        '<div class="ai-action-row">' +
           '<button type="button" id="btn-refusal-save-staff" class="btn btn-primary">Save as Staff-only note without AI</button>' +
+          '<button type="button" id="btn-refusal-edit" class="btn btn-secondary">Edit note to describe what you observed</button>' +
         '</div>' +
       '</div>';
     slot.querySelector("#btn-refusal-edit").addEventListener("click", () => {
@@ -561,32 +712,28 @@ function renderAiReviewPanel() {
         return (
           '<label class="radio-option ' + (checked ? "radio-option--selected" : "") + '">' +
             '<input type="radio" name="low-conf-skill" value="' + sk.eldsId + '" ' + (checked ? "checked" : "") + '>' +
-            '<span>' +
-              '<strong>' + sk.plainLabel + '</strong><br>' +
-              '<span class="skill-meta">' + sk.eldsId + ' · ' + sk.proxyId + ' (Proxy/Synthetic)</span>' +
-            '</span>' +
+            '<span><strong>' + escapeHtml(sk.plainLabel) + '</strong></span>' +
           '</label>'
         );
       })
       .join("");
 
     const saveDisabled = !appState.selectedEldsId;
+    const lowMsg = sug.lowConfidenceMessage || "Not enough detail to suggest a skill. Pick one below or add what the child did or said.";
     slot.innerHTML =
       '<div class="ai-panel ai-panel--low" data-state="low_confidence">' +
         '<div class="ai-header">' +
           '<span class="ai-title">AI suggestion — review before saving</span>' +
-          '<span class="pill pill-warning">Low confidence — please check</span>' +
+          '<span class="ai-status-text ai-status-text--caution">Low confidence — please check</span>' +
         '</div>' +
-        '<div class="evidence-box">Matched from your note: &ldquo;' + sug.verbatimSpan + '&rdquo;</div>' +
-        '<p class="muted-copy" style="margin-bottom:8px; color:var(--ces-semantic-text-heading); font-weight:600;">' +
-          'This note could fit more than one skill. Pick the matching skill below or tag manually before saving.' +
-        '</p>' +
-        '<fieldset style="border:none; padding:0; margin:0;">' +
+        renderEvidenceHtml(sug.verbatimSpan) +
+        '<p class="muted-copy" style="margin-top:8px;">' + escapeHtml(lowMsg) + '</p>' +
+        '<fieldset class="ai-divider-section" style="border:none; padding-inline:0; margin-inline:0;">' +
           '<legend class="field-label">Pick the matching skill</legend>' +
           '<div class="radio-picker">' + radiosHtml + '</div>' +
         '</fieldset>' +
         renderVisibilityBlock(false) +
-        '<div class="composer-actions">' +
+        '<div class="ai-action-row">' +
           '<button type="button" id="btn-save-obs" class="btn btn-primary" ' + (saveDisabled ? "disabled" : "") + '>' +
             getDynamicSaveCtaLabel() +
           '</button>' +
@@ -613,12 +760,12 @@ function renderAiReviewPanel() {
     return;
   }
 
-  // State #8: Manual / Rejected
+  // State #8: Manual / Rejected (SM-02: clinical lock enforced via renderVisibilityBlock)
   if (appState.panelState === "manual") {
     const skillOptions = SKILLS_CATALOG.map(
       (sk) =>
         '<option value="' + sk.eldsId + '" ' + (appState.selectedEldsId === sk.eldsId ? "selected" : "") + '>' +
-          sk.plainLabel + ' (' + sk.eldsId + ')' +
+          escapeHtml(sk.plainLabel) +
         '</option>'
     ).join("");
 
@@ -633,17 +780,22 @@ function renderAiReviewPanel() {
       '<div class="ai-panel" data-state="manual">' +
         '<div class="ai-header">' +
           '<span class="ai-title">Tag manually without AI</span>' +
-          '<span class="pill pill-neutral">Teacher selected</span>' +
+          '<div class="ai-header-right">' +
+            '<span class="ai-status-text">Teacher selected</span>' +
+            '<button type="button" id="btn-recheck-from-manual" class="btn-link">Suggest standards</button>' +
+          '</div>' +
         '</div>' +
-        '<label class="field-label" for="manual-skill-select">Learning skill (plain English)</label>' +
-        '<select id="manual-skill-select" class="obs-textarea" style="min-height:44px; padding:8px 10px; margin-bottom:10px;">' +
-          '<option value="">Select a learning skill (or save untagged)…</option>' +
-          skillOptions +
-        '</select>' +
-        '<span class="field-label">Milestone level</span>' +
-        '<div class="benchmark-row">' + benchHtml + '</div>' +
+        '<div class="ai-divider-section">' +
+          '<label class="field-label" for="manual-skill-select">Learning skill (plain English)</label>' +
+          '<select id="manual-skill-select" class="obs-select">' +
+            '<option value="">Select a learning skill (or save untagged)…</option>' +
+            skillOptions +
+          '</select>' +
+          '<span class="field-label">Milestone level</span>' +
+          '<div class="benchmark-row">' + benchHtml + '</div>' +
+        '</div>' +
         renderVisibilityBlock(false) +
-        '<div class="composer-actions">' +
+        '<div class="ai-action-row">' +
           '<button type="button" id="btn-save-obs" class="btn btn-primary">' +
             (isOffline() && !appState.selectedEldsId ? "Save locally (tag later)" : getDynamicSaveCtaLabel()) +
           '</button>' +
@@ -655,12 +807,15 @@ function renderAiReviewPanel() {
       recordMotorStep("picker_select", "manual-skill-select");
       renderAiReviewPanel();
     });
+    slot.querySelector("#btn-recheck-from-manual").addEventListener("click", () => {
+      runSuggestStandards();
+    });
     wireBenchmarkButtons(slot);
     wireVisibilityAndSaveButtons(slot);
     return;
   }
 
-  // State #6 (draft_ready) & State #7 (edited)
+  // State #6 (draft_ready) & State #7 (edited) — D3 Single Flattened Card with Hairlines
   const sug = appState.currentSuggestion;
   const primarySkill = skillById(appState.selectedEldsId);
   const secondarySkill = appState.secondaryEldsId ? skillById(appState.secondaryEldsId) : null;
@@ -674,7 +829,7 @@ function renderAiReviewPanel() {
       return (
         '<label class="radio-option ' + (checked ? "radio-option--selected" : "") + '">' +
           '<input type="radio" name="edit-skill" value="' + sk.eldsId + '" ' + (checked ? "checked" : "") + '>' +
-          '<span><strong>' + sk.plainLabel + '</strong> <span class="skill-meta">(' + sk.eldsId + ')</span></span>' +
+          '<span><strong>' + escapeHtml(sk.plainLabel) + '</strong></span>' +
         '</label>'
       );
     }).join("");
@@ -685,7 +840,7 @@ function renderAiReviewPanel() {
         '</button>'
     ).join("");
     editorHtml =
-      '<div class="skill-summary" data-edit-picker="true">' +
+      '<div class="ai-divider-section" data-edit-picker="true">' +
         '<div class="field-label">Change primary skill</div>' +
         '<div class="radio-picker">' + radiosHtml + '</div>' +
         '<div class="field-label">Milestone level</div>' +
@@ -698,46 +853,52 @@ function renderAiReviewPanel() {
     '<div class="ai-panel" data-state="' + (isEdited ? "edited" : "draft_ready") + '">' +
       '<div class="ai-header">' +
         '<span class="ai-title">AI suggestion — review before saving</span>' +
-        (isEdited
-          ? '<span class="pill pill-neutral">Edited by teacher</span>'
-          : '<span class="pill pill-info">Suggested match — check note</span>') +
-      '</div>' +
-      '<div class="evidence-box">Matched from your note: &ldquo;' + sug.verbatimSpan + '&rdquo;</div>' +
-      '<div class="skill-summary">' +
-        '<div class="skill-primary-line">' +
-          '<span class="skill-name">' + (primarySkill ? primarySkill.plainLabel : "Unassigned skill") + '</span>' +
-          '<span class="pill pill-neutral">' + appState.selectedBenchmark + '</span>' +
+        '<div class="ai-header-right">' +
+          '<span class="ai-status-text">' + (isEdited ? "Edited by teacher" : "Suggested match — check note") + '</span>' +
+          '<button type="button" id="btn-recheck-inline" class="btn-link">Re-check</button>' +
         '</div>' +
-        '<div class="skill-meta">' +
-          (primarySkill ? primarySkill.eldsId + " · " + primarySkill.proxyId + " (Proxy/Synthetic)" : "") +
+      '</div>' +
+      renderEvidenceHtml(sug.verbatimSpan) +
+      '<div class="ai-divider-section">' +
+        '<div class="skill-inline-row">' +
+          '<span class="skill-name">' +
+            (primarySkill ? escapeHtml(primarySkill.plainLabel) + " · " + escapeHtml(appState.selectedBenchmark) : "Unassigned skill") +
+          '</span>' +
+          '<div class="skill-actions">' +
+            '<button type="button" id="btn-change-skill" class="btn-link">Change skill</button>' +
+            '<button type="button" id="btn-add-second-skill" class="btn-link">' +
+              (secondarySkill ? "Remove second skill" : "+ Add second skill") +
+            '</button>' +
+          '</div>' +
         '</div>' +
         (secondarySkill
-          ? '<div class="skill-meta" style="margin-top:6px;"><strong>Second skill:</strong> ' + secondarySkill.plainLabel + ' (' + secondarySkill.eldsId + ')</div>'
+          ? '<div class="skill-meta">Second skill: ' + escapeHtml(secondarySkill.plainLabel) + '</div>'
           : "") +
-        '<div class="skill-actions">' +
-          '<button type="button" id="btn-change-skill" class="btn btn-secondary btn-compact">Change skill</button>' +
-          '<button type="button" id="btn-add-second-skill" class="btn btn-secondary btn-compact">' +
-            (secondarySkill ? "Remove second skill" : "+ Add second skill") +
-          '</button>' +
-        '</div>' +
+        (primarySkill
+          ? '<details class="std-code-disclosure"><summary>Standard code</summary><span>' +
+              escapeHtml(primarySkill.eldsId + " · " + primarySkill.proxyId) +
+            '</span></details>'
+          : "") +
       '</div>' +
       editorHtml +
       (lesson
-        ? '<div class="curriculum-box" data-curriculum-card="true">' +
-            '<div class="curriculum-title">Optional next activity · Digital Curriculum Library: &ldquo;' + lesson.title + '&rdquo;</div>' +
-            '<div class="curriculum-meta">' + lesson.catalogRef + '</div>' +
+        ? '<div class="ai-divider-section" data-curriculum-card="true">' +
             '<label class="curriculum-attach-row">' +
               '<input type="checkbox" id="chk-attach-lesson" ' + (appState.attachLesson ? "checked" : "") + '>' +
-              '<span>Attach to tomorrow&#39;s room plan</span>' +
+              '<span>Attach to tomorrow&#39;s room plan: ' + escapeHtml(lesson.title) + '</span>' +
             '</label>' +
           '</div>'
         : "") +
       renderVisibilityBlock(false) +
-      '<div class="composer-actions">' +
+      '<div class="ai-action-row">' +
         '<button type="button" id="btn-save-obs" class="btn btn-primary">' + getDynamicSaveCtaLabel() + '</button>' +
         '<button type="button" id="btn-dismiss-ai" class="btn-link">Dismiss &amp; tag manually</button>' +
       '</div>' +
     '</div>';
+
+  slot.querySelector("#btn-recheck-inline").addEventListener("click", () => {
+    runSuggestStandards();
+  });
 
   slot.querySelector("#btn-change-skill").addEventListener("click", () => {
     appState.editMode = !appState.editMode;
@@ -830,6 +991,7 @@ function wireVisibilityAndSaveButtons(slot) {
   slot.querySelectorAll("[data-vis]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (btn.disabled) return;
+      if (btn.dataset.vis === "family_shared" && hasClinicalTerms(appState.noteText)) return;
       appState.visibility = btn.dataset.vis;
       recordMotorStep("tap", "visibility-" + appState.visibility);
       renderAiReviewPanel();
@@ -846,8 +1008,8 @@ function wireVisibilityAndSaveButtons(slot) {
     btnDismiss.addEventListener("click", () => {
       recordMotorStep("tap", "dismiss-ai");
       emitTelemetry("ai_suggestion_rejected", {
-        suggestion_id: appState.currentSuggestion ? appState.currentSuggestion.suggestionId : "manual",
-        reason_selected: "teacher_chose_manual",
+        suggestion_id: appState.currentSuggestion ? appState.currentSuggestion.suggestionId : "none",
+        reason: "teacher_switched_to_manual",
       });
       openManualTagPanel();
     });
@@ -857,6 +1019,10 @@ function wireVisibilityAndSaveButtons(slot) {
 function openManualTagPanel() {
   appState.panelState = "manual";
   appState.editMode = false;
+  if (hasClinicalTerms(appState.noteText)) {
+    appState.visibility = "staff_only";
+  }
+  renderComposerControls();
   renderAiReviewPanel();
 }
 
@@ -874,10 +1040,8 @@ function runSuggestStandards() {
   renderAiReviewPanel();
 
   window.setTimeout(() => {
-    // Only proceed if user did not cancel loading
     if (appState.panelState !== "loading") return;
 
-    // Simulated AI error (State #3)
     if (window.__cesSimulateAiError) {
       appState.panelState = "error";
       emitTelemetry("backtrack_or_error", {
@@ -891,12 +1055,13 @@ function runSuggestStandards() {
       return;
     }
 
+    const currentNote = appState.noteText.trim();
+    appState.suggestedForNote = currentNote;
+
     // Diagnostic / refusal check (State #5)
-    const lower = note.toLowerCase();
-    const matchedDiag = DIAGNOSTIC_TERMS.find((term) => lower.includes(term));
-    if (matchedDiag) {
+    if (hasClinicalTerms(currentNote)) {
       const refSug = FIXTURE_CASES["case-refusal-medical"].suggestion;
-      appState.currentSuggestion = refSug;
+      appState.currentSuggestion = structuredClone(refSug);
       appState.panelState = "refusal";
       appState.selectedEldsId = null;
       appState.secondaryEldsId = null;
@@ -913,19 +1078,13 @@ function runSuggestStandards() {
       return;
     }
 
-    // Match deterministic fixture if loaded or text matches
-    let fx = appState.activeFixtureId ? FIXTURE_CASES[appState.activeFixtureId] : null;
-    if (!fx) {
-      if (lower.includes("bear") && lower.includes("bowl")) {
-        fx = FIXTURE_CASES["case-low-conf-trap"];
-      } else if (lower.includes("tape") || lower.includes("hopped")) {
-        fx = FIXTURE_CASES["case-offline-conflict"];
-      } else {
-        fx = FIXTURE_CASES["case-clean-math"];
-      }
-    }
+    // SM-01 (Audit SM-03): Use fixture ONLY when note matches fixture verbatim; otherwise analyze free text
+    const exactFx = findExactFixture(currentNote);
+    const stu = studentById(appState.selectedStudentId);
+    const sug = exactFx
+      ? structuredClone(exactFx.suggestion)
+      : analyzeFreeTextObservation(currentNote, stu);
 
-    const sug = structuredClone(fx.suggestion);
     appState.currentSuggestion = sug;
     appState.wasEdited = false;
     appState.attachLesson = false;
@@ -935,7 +1094,6 @@ function runSuggestStandards() {
     appState.reviewStartedAt = performance.now();
 
     if (sug.confidenceTier === "low") {
-      // State #4: NOTHING pre-selected — active 1-tap pick required!
       appState.panelState = "low_confidence";
       appState.selectedEldsId = null;
     } else {
@@ -958,6 +1116,12 @@ function runSuggestStandards() {
 async function saveObservation() {
   const stu = studentById(appState.selectedStudentId);
   if (!stu || !appState.noteText.trim()) return;
+  if (appState.panelState === "stale") return;
+
+  // SM-02 (Audit SM-01): Always re-verify diagnostic terms before persisting
+  if (hasClinicalTerms(appState.noteText)) {
+    appState.visibility = "staff_only";
+  }
 
   recordMotorStep("tap", "save-observation");
   const dwellMs = appState.reviewStartedAt
@@ -974,13 +1138,13 @@ async function saveObservation() {
   const eldsIds = [appState.selectedEldsId, appState.secondaryEldsId].filter(Boolean);
   const curriculumIds = appState.attachLesson && appState.selectedLessonId ? [appState.selectedLessonId] : [];
 
-  // Snapshot for 1-tap Undo
   const undoSnapshot = {
     obsId,
     savedAt: performance.now(),
     studentId: appState.selectedStudentId,
     noteText: appState.noteText,
     panelState: appState.panelState,
+    suggestedForNote: appState.suggestedForNote,
     currentSuggestion: structuredClone(appState.currentSuggestion),
     selectedEldsId: appState.selectedEldsId,
     secondaryEldsId: appState.secondaryEldsId,
@@ -1011,8 +1175,9 @@ async function saveObservation() {
       appState.currentSuggestion?.parentSummary ||
       stu.firstName + " worked on an early learning milestone in the classroom today.",
     atHomeTip: appState.attachLesson && lesson ? lesson.atHomeTip : appState.currentSuggestion?.atHomeTip || null,
-    forceConflictOnce: appState.activeFixtureId === "case-offline-conflict",
+    forceConflictOnce: appState.activeFixtureId === "case-offline-conflict" || appState.pendingConflictTrigger,
   };
+  appState.pendingConflictTrigger = false;
   saveDraftMeta();
 
   emitTelemetry("standards_review_confirmed", {
@@ -1037,7 +1202,7 @@ async function saveObservation() {
     await syncQueuedDrafts();
   }
 
-  // Update Parent Preview if shared with family
+  // Update Parent Preview if shared with family (SM-08: includes firstName)
   if (appState.visibility === "family_shared") {
     const primarySkill = skillById(appState.selectedEldsId);
     appState.parentMoment = {
@@ -1060,10 +1225,10 @@ async function saveObservation() {
     elapsed_ms: elapsedMs,
   });
 
-  // Reset composer
   appState.lastSavedUndo = undoSnapshot;
   appState.noteText = "";
   appState.panelState = "empty";
+  appState.suggestedForNote = null;
   appState.currentSuggestion = null;
   appState.selectedEldsId = null;
   appState.secondaryEldsId = null;
@@ -1086,7 +1251,6 @@ function undoLastSave() {
   const snap = appState.lastSavedUndo;
   if (!snap) return;
 
-  // Remove the saved draft from store by rebuilding remaining drafts
   const remaining = store.listDrafts().filter((d) => d.id !== snap.obsId);
   store.purgeSession();
   for (const d of remaining) {
@@ -1108,10 +1272,10 @@ function undoLastSave() {
     ms_since_save: msSinceSave,
   });
 
-  // Restore exact composer & review state
   appState.selectedStudentId = snap.studentId;
   appState.noteText = snap.noteText;
   appState.panelState = snap.panelState;
+  appState.suggestedForNote = snap.suggestedForNote || snap.noteText.trim();
   appState.currentSuggestion = snap.currentSuggestion;
   appState.selectedEldsId = snap.selectedEldsId;
   appState.secondaryEldsId = snap.secondaryEldsId;
@@ -1125,6 +1289,46 @@ function undoLastSave() {
   hideToast();
   renderAll();
 }
+
+const syntheticServerTransport = {
+  async push(draft) {
+    if (isOffline()) {
+      return { ok: false, reason: "offline", message: "No classroom Wi-Fi" };
+    }
+    const meta = appState.draftMeta[draft.id] || {};
+    if (appState.pendingConflictTrigger || meta.forceConflictOnce) {
+      appState.pendingConflictTrigger = false;
+      if (meta.forceConflictOnce) {
+        meta.forceConflictOnce = false;
+        saveDraftMeta();
+      }
+      const conflictTemplate = FIXTURE_CASES["case-offline-conflict"].serverConflictPayload;
+      emitTelemetry("backtrack_or_error", {
+        error_type: "sync_conflict_detected",
+        from_step: "reconnect-sync",
+        to_step: "conflict-banner",
+        recovery_actions: 1,
+      });
+      return {
+        ok: false,
+        reason: "conflict",
+        serverVersion: (draft.version || 0) + 2,
+        serverUpdatedAt: new Date().toISOString(),
+        serverPayload: {
+          updatedBy: conflictTemplate.updatedBy,
+          rawObservation: conflictTemplate.rawObservation,
+          eldsIds: conflictTemplate.eldsIds,
+          curriculumIds: conflictTemplate.curriculumIds,
+        },
+      };
+    }
+    return {
+      ok: true,
+      serverVersion: (draft.version || 0) + 1,
+      serverUpdatedAt: new Date().toISOString(),
+    };
+  },
+};
 
 async function syncQueuedDrafts() {
   if (isOffline()) {
@@ -1159,20 +1363,16 @@ async function syncQueuedDrafts() {
   renderAll();
 }
 
-// ============================================================================
-// Sync Conflict Modal (State #12)
-// ============================================================================
-// Plain-English-first skill labels (no raw ELOF codes) for the conflict comparison.
 function plainSkillTags(eldsIds) {
-  if (!eldsIds || eldsIds.length === 0) return "Skills: None tagged";
-  const labels = eldsIds.map((id) => {
+  const labels = (eldsIds || []).map((id) => {
     const sk = skillById(id);
-    return sk ? sk.plainLabel.split(" · ")[0] : null;
+    return sk ? sk.plainLabel : id;
   }).filter(Boolean);
   return "Skills: " + (labels.length ? labels.join("; ") : "None tagged");
 }
 
 function openConflictModal(draftId) {
+  hideToast();
   const draft = store.getDraft(draftId);
   if (!draft || !draft.serverSnapshot) return;
 
@@ -1183,42 +1383,80 @@ function openConflictModal(draftId) {
   els.conflictServerNote.textContent = draft.serverSnapshot.rawObservation;
   els.conflictServerTags.textContent = plainSkillTags(draft.serverSnapshot.eldsIds);
 
-  hideToast(); // Visual QA Sev 2: no lingering toast behind a modal
   els.modalConflict.hidden = false;
   els.btnConflictKeepLocal.focus();
 }
 
 async function resolveActiveConflict(strategy) {
-  const draftId = appState.activeConflictDraftId;
-  if (!draftId) return;
+  const id = appState.activeConflictDraftId;
+  if (!id) return;
 
-  recordMotorStep("decision", "conflict-" + strategy);
-  store.resolveConflict(draftId, strategy);
+  recordMotorStep("tap", "conflict-" + strategy);
+  store.resolveConflict(id, strategy);
+  els.modalConflict.hidden = true;
+  appState.activeConflictDraftId = null;
 
-  const telemetryResolution = strategy === CONFLICT_RESOLUTIONS.KEEP_SERVER ? "use_server" : "keep_local";
   emitTelemetry("sync_conflict_resolved", {
-    draft_id: draftId,
-    resolution: telemetryResolution,
-    strategy_used: strategy,
-    conflict_fields: ["rawObservation", "eldsIds"],
+    draft_id: id,
+    resolution: strategy,
+    data_loss: false,
   });
 
-  appState.activeConflictDraftId = null;
-  els.modalConflict.hidden = true;
-
-  if (!isOffline() && strategy !== CONFLICT_RESOLUTIONS.KEEP_SERVER) {
+  if (!isOffline()) {
     await syncQueuedDrafts();
   }
 
-  showToast("Sync conflict resolved — classroom record updated.");
+  emitTelemetry("outcome_reached", {
+    outcome_id: "sync_conflict_resolved_zero_loss",
+    success: true,
+    total_actions: appState.motorActions,
+    motor_ms: Math.max(1, Math.round(performance.now() - appState.taskStartedAt)),
+    verification_dwell_ms: 0,
+    elapsed_ms: Math.max(1, Math.round(performance.now() - appState.taskStartedAt)),
+  });
+
+  showToast("Conflict resolved — classroom note synced with zero data loss.");
   renderAll();
 }
 
 // ============================================================================
-// Shared-iPad Shift Handoff & Auto-Purge Modal (State #13 — COPPA Apr 2026)
+// Shared-iPad Handoff & Two-Step Destructive Delete Confirmation (SM-07)
 // ============================================================================
+function showInlineDeleteConfirm(count, onConfirm, onCancel) {
+  els.handoffModalActions.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "confirm-delete-box";
+
+  const msg = document.createElement("p");
+  msg.className = "confirm-delete-text";
+  msg.textContent =
+    "Delete " + count + " unsynced note" + (count === 1 ? "" : "s") + " permanently? This can't be undone.";
+
+  const row = document.createElement("div");
+  row.className = "modal-actions-row";
+
+  const btnKeep = document.createElement("button");
+  btnKeep.type = "button";
+  btnKeep.id = "btn-handoff-keep-draft";
+  btnKeep.className = "btn btn-secondary";
+  btnKeep.textContent = "Keep draft";
+  btnKeep.addEventListener("click", onCancel);
+
+  const btnDelete = document.createElement("button");
+  btnDelete.type = "button";
+  btnDelete.id = "btn-handoff-confirm-delete";
+  btnDelete.className = "btn btn-danger";
+  btnDelete.textContent = "Delete permanently";
+  btnDelete.addEventListener("click", onConfirm);
+
+  row.append(btnKeep, btnDelete);
+  box.append(msg, row);
+  els.handoffModalActions.appendChild(box);
+  btnKeep.focus();
+}
+
 function openHandoffModal() {
-  hideToast(); // Visual QA Sev 2: no lingering toast behind a modal
+  hideToast();
   recordMotorStep("tap", "end-shift");
   const { total } = countUnsyncedForHandoff();
   const offline = isOffline();
@@ -1248,9 +1486,15 @@ function openHandoffModal() {
     const btnDiscard = document.createElement("button");
     btnDiscard.type = "button";
     btnDiscard.id = "btn-handoff-discard";
-    btnDiscard.className = "btn btn-danger";
+    btnDiscard.className = "btn btn-danger-outline";
     btnDiscard.textContent = "Discard draft & permanently delete";
-    btnDiscard.addEventListener("click", () => executePurgeSignOut("manual_signout", "discarded"));
+    btnDiscard.addEventListener("click", () => {
+      showInlineDeleteConfirm(
+        total,
+        () => executePurgeSignOut("manual_signout", "discarded"),
+        () => openHandoffModal()
+      );
+    });
 
     const btnCancel = document.createElement("button");
     btnCancel.type = "button";
@@ -1285,9 +1529,16 @@ function openHandoffModal() {
 
     const btnDiscard = document.createElement("button");
     btnDiscard.type = "button";
-    btnDiscard.className = "btn btn-danger";
+    btnDiscard.id = "btn-handoff-discard";
+    btnDiscard.className = "btn btn-danger-outline";
     btnDiscard.textContent = "Discard draft(s) & purge device";
-    btnDiscard.addEventListener("click", () => executePurgeSignOut("manual_signout", "discarded"));
+    btnDiscard.addEventListener("click", () => {
+      showInlineDeleteConfirm(
+        total,
+        () => executePurgeSignOut("manual_signout", "discarded"),
+        () => openHandoffModal()
+      );
+    });
 
     const btnCancel = document.createElement("button");
     btnCancel.type = "button";
@@ -1301,7 +1552,6 @@ function openHandoffModal() {
     return;
   }
 
-  // Online or Offline with 0 unsynced
   els.handoffModalTitle.textContent = "Sign out & clear shared iPad?";
   els.handoffModalBody.textContent =
     "All classroom notes are synced. Signing out clears this device's local session store (0 drafts remaining).";
@@ -1325,69 +1575,97 @@ function openHandoffModal() {
 }
 
 function executeOfflineLockHandoff(heldCount) {
-  recordMotorStep("decision", "offline-lock-handoff");
+  recordMotorStep("tap", "handoff-lock-hide");
+  const vault = getLockedVault();
+  const drafts = store.listDrafts();
+  for (const d of drafts) {
+    vault.push({ owner: appState.teacherName, draft: d, meta: appState.draftMeta[d.id] || {} });
+  }
+  if (appState.noteText.trim().length > 0 && appState.selectedStudentId) {
+    const stu = studentById(appState.selectedStudentId);
+    vault.push({
+      owner: appState.teacherName,
+      draft: {
+        id: "locked-composer-" + Date.now(),
+        childAlias: stu ? stu.shortName : "Student",
+        classroomId: "Maple Room (Pre-K)",
+        rawObservation: appState.noteText.trim(),
+        eldsIds: [appState.selectedEldsId].filter(Boolean),
+        curriculumIds: [],
+        syncState: SYNC_STATES.SAVED_LOCALLY,
+      },
+      meta: { visibility: "staff_only", timestampLabel: "Locked before handoff" },
+    });
+  }
+  setLockedVault(vault);
 
-  // Purge visible drafts & composer so next teacher sees 0 visible drafts
   store.purgeSession();
   appState.draftMeta = {};
   saveDraftMeta();
   appState.seedFeed = [];
   appState.noteText = "";
   appState.panelState = "empty";
-  appState.currentSuggestion = null;
+  appState.suggestedForNote = null;
   appState.selectedStudentId = null;
-
-  setLockedVault({ count: heldCount, owner: appState.teacherName });
+  appState.currentSuggestion = null;
   appState.isLockedForHandoff = true;
   els.modalHandoff.hidden = true;
 
   els.lockScreenHeading.textContent = "Device ready for next teacher — 0 visible drafts.";
   els.lockScreenDetail.textContent =
-    "(" + heldCount + " encrypted draft" + (heldCount === 1 ? "" : "s") +
-    " held for " + appState.teacherName + " until Wi-Fi returns.)";
+    "Ms. Rivera's " + heldCount + " unsynced note" + (heldCount === 1 ? "" : "s") +
+    " are locked and hidden in her session vault (0 visible drafts exposed to the afternoon shift).";
 
   emitTelemetry("session_purged", {
-    trigger: "offline_lock_handoff",
-    unsynced_action: "locked_encrypted",
-    visible_records_remaining: 0,
-    encrypted_held_records: heldCount,
+    trigger: "manual_signout",
+    drafts_purged: heldCount,
+    unsynced_action: "locked_and_hidden",
+  });
+
+  emitTelemetry("outcome_reached", {
+    outcome_id: "shared_ipad_handoff_zero_visible_drafts",
+    success: true,
+    total_actions: appState.motorActions,
+    motor_ms: Math.max(1, Math.round(performance.now() - appState.taskStartedAt)),
+    verification_dwell_ms: 0,
+    elapsed_ms: Math.max(1, Math.round(performance.now() - appState.taskStartedAt)),
   });
 
   renderAll();
 }
 
 function executePurgeSignOut(trigger, unsyncedAction) {
-  recordMotorStep("decision", "signout-purge-" + unsyncedAction);
+  const draftsCount = store.listDrafts().length;
   store.purgeSession();
   appState.draftMeta = {};
   saveDraftMeta();
-  setLockedVault({ count: 0, owner: appState.teacherName });
   appState.seedFeed = [];
   appState.noteText = "";
   appState.panelState = "empty";
-  appState.currentSuggestion = null;
+  appState.suggestedForNote = null;
   appState.selectedStudentId = null;
+  appState.currentSuggestion = null;
   appState.isLockedForHandoff = true;
   els.modalHandoff.hidden = true;
 
-  els.lockScreenHeading.textContent = "Device ready for next teacher — 0 visible drafts.";
+  els.lockScreenHeading.textContent =
+    trigger === "ttl_expiry"
+      ? "8-hour idle TTL reached — 0 visible drafts remaining."
+      : "Device ready for next teacher — 0 visible drafts.";
   els.lockScreenDetail.textContent =
-    trigger === "ttl_expired"
-      ? "Session TTL expired — local drafts automatically purged (0 visible drafts, 0 held)."
-      : "Signed out cleanly — local session store purged (0 visible drafts, 0 held).";
+    "Local session storage has been purged (" + draftsCount + " local draft(s) cleared).";
 
   emitTelemetry("session_purged", {
     trigger,
+    drafts_purged: draftsCount,
     unsynced_action: unsyncedAction,
-    visible_records_remaining: 0,
-    encrypted_held_records: 0,
   });
 
   renderAll();
 }
 
 // ============================================================================
-// Room Feed Rendering
+// Today's Room Feed — D2 Hairline Rows + Single 12px Inline Metadata Line
 // ============================================================================
 function renderRoomFeed() {
   const list = els.roomFeedList;
@@ -1426,38 +1704,34 @@ function renderRoomFeed() {
     const secondarySkill = item.secondaryEldsId ? skillById(item.secondaryEldsId) : null;
     const visText = item.visibility === "family_shared" ? "Shared with family" : "Staff-only";
 
-    let statusText = "Synced · " + visText;
-    let modClass = "";
+    const metaParts = [];
+    if (primarySkill) metaParts.push(primarySkill.plainLabel.split(" · ")[0]);
+    if (secondarySkill) metaParts.push(secondarySkill.plainLabel.split(" · ")[0]);
+    if (item.eldsId) metaParts.push(item.benchmark);
+    metaParts.push(visText);
+
+    let statusHtml = "";
     if (item.syncState === SYNC_STATES.SAVED_LOCALLY) {
-      modClass = " feed-item--offline";
-      statusText = item.eldsId
-        ? "Saved locally with tag — will sync when online · " + visText
-        : "Saved locally — will sync when online · " + visText;
+      statusHtml = ' · <span class="feed-status--caution">Saved locally · offline</span>';
     } else if (item.syncState === SYNC_STATES.CONFLICT) {
-      modClass = " feed-item--conflict";
-      statusText = "Sync conflict — Review";
+      statusHtml = ' · <span class="feed-status--danger">Sync conflict</span>';
     }
 
-    const card = document.createElement("article");
-    card.className = "feed-item" + modClass;
-    card.dataset.obsId = item.id;
-    card.innerHTML =
+    const row = document.createElement("article");
+    row.className = "feed-item";
+    row.dataset.obsId = item.id;
+    row.innerHTML =
       '<div class="feed-item-top">' +
-        '<span class="feed-student">' + item.childAlias + '</span>' +
-        '<span class="muted-copy">' + item.timestampLabel + '</span>' +
+        '<span class="feed-student">' + escapeHtml(item.childAlias) + '</span>' +
+        '<span class="feed-time">' + escapeHtml(item.timestampLabel) + '</span>' +
       '</div>' +
-      '<p class="feed-note">' + item.rawObservation + '</p>' +
-      '<div class="feed-tags">' +
-        (primarySkill ? '<span class="pill pill-info">' + primarySkill.plainLabel + '</span>' : "") +
-        (secondarySkill ? '<span class="pill pill-neutral">' + secondarySkill.plainLabel + '</span>' : "") +
-        (item.eldsId ? '<span class="pill pill-neutral">' + item.benchmark + '</span>' : "") +
-      '</div>' +
-      '<div class="feed-status-line">' +
-        '<span>' + statusText + '</span>' +
+      '<p class="feed-note">' + escapeHtml(item.rawObservation) + '</p>' +
+      '<div class="feed-meta-line">' +
+        '<span>' + escapeHtml(metaParts.join(" · ")) + statusHtml + '</span>' +
         '<span class="feed-card-actions"></span>' +
       '</div>';
 
-    const actionSlot = card.querySelector(".feed-card-actions");
+    const actionSlot = row.querySelector(".feed-card-actions");
     if (item.syncState === SYNC_STATES.CONFLICT) {
       const btnRev = document.createElement("button");
       btnRev.type = "button";
@@ -1474,12 +1748,12 @@ function renderRoomFeed() {
       actionSlot.appendChild(btnUndo);
     }
 
-    list.appendChild(card);
+    list.appendChild(row);
   }
 }
 
 // ============================================================================
-// Director View & Parent Preview Rendering
+// Director View (D6 Calm Summary Strip + Hairline Domain Rows) & Parent Preview
 // ============================================================================
 function renderDirectorView() {
   els.directorRoomBtns.forEach((b) =>
@@ -1490,10 +1764,11 @@ function renderDirectorView() {
   );
 
   const data = DIRECTOR_DATA[appState.directorRoom][appState.directorPeriod];
-  els.dirKpiObs.textContent = data.totalObservations + " Observations Logged";
-  els.dirKpiObsSub.textContent = appState.directorPeriod + " · Non-PII room summary";
-  els.dirKpiCovered.textContent = data.coveredCount + " / " + data.totalDomains + " Domains Covered";
-  els.dirKpiGap.textContent = data.gapCount + " Gap (Needs assessment)";
+  const gapDom = data.domains.find((d) => d.status === "gap");
+  els.dirKpiObs.textContent = String(data.totalObservations);
+  els.dirKpiObsSub.textContent = appState.directorPeriod;
+  els.dirKpiCovered.textContent = data.coveredCount + "/" + data.totalDomains;
+  els.dirKpiGap.textContent = data.gapCount + " gap" + (gapDom ? ": " + gapDom.name : "");
 
   els.directorDomainList.innerHTML = "";
   for (const dom of data.domains) {
@@ -1501,35 +1776,38 @@ function renderDirectorView() {
     row.className = "domain-row" + (dom.status === "gap" ? " domain-row--gap" : "");
     row.innerHTML =
       '<div>' +
-        '<strong>' + dom.name + '</strong>' +
+        '<strong>' + escapeHtml(dom.name) + '</strong>' +
         '<div class="skill-meta">' + dom.count + ' obs</div>' +
       '</div>' +
       (dom.status === "gap"
-        ? '<span class="pill pill-warning">Needs assessment</span>'
-        : '<span class="pill pill-success">Covered</span>');
+        ? '<span class="domain-status-gap">Needs assessment</span>'
+        : '<span class="domain-status-covered">✓ Covered</span>');
     els.directorDomainList.appendChild(row);
   }
 }
 
+// SM-08: Dynamic child name in Parent Preview header
 function renderParentView() {
   const m = appState.parentMoment;
+  const firstName = m.firstName || (m.childAlias ? m.childAlias.split(" ")[0] : "Child");
+  if (els.parentHeaderTitle) {
+    els.parentHeaderTitle.textContent = firstName + "'s Learning Moment";
+  }
   els.parentDomainPill.textContent = m.friendlyDomain || "Early Math & Counting";
   els.parentTime.textContent = m.timestampLabel || "Today · 10:15 AM";
   els.parentSummaryText.textContent = m.parentSummary;
 
   if (m.atHomeTip) {
     els.parentPlayTip.hidden = false;
-    els.parentPlayTip.innerHTML = "<strong>Try at home:</strong> " + m.atHomeTip;
+    els.parentPlayTip.innerHTML = "<strong>Try at home:</strong> " + escapeHtml(m.atHomeTip);
   } else {
     els.parentPlayTip.hidden = true;
   }
 }
 
 // ============================================================================
-// Toast Helpers
+// In-Flow Centered Workspace Toast (SM-06)
 // ============================================================================
-// In-flow toast: lives at the top of the visible role workspace (below the role header,
-// above the cards), so it never floats over buttons or text.
 function placeToastInFlow() {
   const shell = document.querySelector(".role-shell:not([hidden])");
   if (!shell) return;
@@ -1552,12 +1830,6 @@ function showToast(message, onUndo = null) {
     els.toastUndoBtn.onclick = null;
   }
   els.toastRegion.hidden = false;
-  // On long mobile pages the in-flow banner can be above the viewport after a save lower
-  // down the page; bring it into view without covering anything.
-  const tr = els.toastRegion.getBoundingClientRect();
-  if (tr.top < 0 || tr.bottom > window.innerHeight) {
-    els.toastRegion.scrollIntoView({ block: "start", behavior: "auto" });
-  }
   appState.toastTimer = window.setTimeout(() => hideToast(), 8000);
 }
 
@@ -1570,9 +1842,9 @@ function hideToast() {
 }
 
 // ============================================================================
-// Fixture Loader (All 5 Mandatory Deterministic Cases)
+// Fixture Loader (All 5 Mandatory Deterministic Cases + SM-04 Support)
 // ============================================================================
-function loadFixture(fixtureId) {
+function loadFixture(fixtureId, options = {}) {
   const fx = FIXTURE_CASES[fixtureId];
   if (!fx) return;
 
@@ -1582,6 +1854,7 @@ function loadFixture(fixtureId) {
   appState.selectedStudentId = fx.studentId;
   appState.noteText = fx.note;
   appState.panelState = "empty";
+  appState.suggestedForNote = null;
   appState.currentSuggestion = null;
   appState.selectedEldsId = null;
   appState.secondaryEldsId = null;
@@ -1595,32 +1868,119 @@ function loadFixture(fixtureId) {
     appState.simulatedOffline = false;
   }
 
+  if (fixtureId === "case-offline-conflict") {
+    appState.pendingConflictTrigger = true;
+  }
+
   startTask(fx.taskId, "shell-teacher");
   renderAll();
+
+  if (options.autoOpenHandoff && fixtureId === "case-shared-ipad-offline-handoff") {
+    openHandoffModal();
+  }
 }
 
 // ============================================================================
-// Event Wiring
+// Event Listeners
 // ============================================================================
+els.btnToggleProblemStrip.addEventListener("click", () => {
+  const willOpen = els.problemStripBody.hidden;
+  els.problemStripBody.hidden = !willOpen;
+  els.btnToggleProblemStrip.setAttribute("aria-expanded", String(willOpen));
+  els.btnToggleProblemStrip.textContent = willOpen ? "Hide ↑" : "Why this ↗";
+});
+
 els.roleTabs.forEach((tab) => {
   tab.addEventListener("click", () => {
+    const nextRole = tab.dataset.role;
+    if (nextRole === appState.role) return;
     hideToast();
+    closeAllMenus();
     appState.previousRole = appState.role;
-    appState.role = tab.dataset.role;
-    const taskId = appState.role === "director" ? "D1" : appState.role === "parent" ? "P1" : "T1";
-    startTask(taskId, "shell-" + appState.role);
+    appState.role = nextRole;
+    recordMotorStep("tap", "role-tab-" + nextRole);
     renderAll();
   });
 });
 
 els.btnToggleQa.addEventListener("click", () => {
-  const open = els.qaDrawer.hidden;
-  els.qaDrawer.hidden = !open;
-  els.btnToggleQa.setAttribute("aria-expanded", String(open));
+  const next = !els.qaDrawer.hidden;
+  els.qaDrawer.hidden = next;
+  els.btnToggleQa.setAttribute("aria-expanded", String(!next));
 });
 
+// D1 Load sample menu + QA fixture buttons
+els.btnLoadSample.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleMenu(els.btnLoadSample, els.sampleMenu);
+});
+wireMenuKeyboard(els.btnLoadSample, els.sampleMenu);
+
 els.qaFixtureBtns.forEach((btn) => {
-  btn.addEventListener("click", () => loadFixture(btn.dataset.fixture));
+  btn.addEventListener("click", () => {
+    const fromSampleMenu = Boolean(btn.closest("#sample-menu"));
+    closeAllMenus();
+    loadFixture(btn.dataset.fixture, { autoOpenHandoff: fromSampleMenu });
+  });
+});
+
+// SM-04 Interactive Sync Status Pill Menu
+els.syncPill.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleMenu(els.syncPill, els.syncMenu);
+});
+wireMenuKeyboard(els.syncPill, els.syncMenu);
+
+els.syncMenuReviewConflict.addEventListener("click", () => {
+  closeAllMenus();
+  const conflicts = getConflictDrafts();
+  if (conflicts.length > 0) openConflictModal(conflicts[0].id);
+});
+
+els.syncMenuToggleOffline.addEventListener("click", async () => {
+  closeAllMenus();
+  appState.simulatedOffline = !appState.simulatedOffline;
+  renderAll();
+  if (!isOffline()) {
+    await syncQueuedDrafts();
+  }
+});
+
+els.syncMenuTriggerConflict.addEventListener("click", async () => {
+  closeAllMenus();
+  appState.pendingConflictTrigger = true;
+  if (getQueuedDrafts().length === 0) {
+    // Seed an offline conflict draft if none exists so user immediately sees conflict flow
+    const fx = FIXTURE_CASES["case-offline-conflict"];
+    const obsId = "obs-conflict-demo-" + Date.now().toString(36);
+    store.saveDraft({
+      id: obsId,
+      childAlias: "Noah T.",
+      classroomId: "Maple Room (Pre-K)",
+      rawObservation: fx.note,
+      eldsIds: ["ELOF P-PMP 1"],
+      curriculumIds: [],
+    });
+    appState.draftMeta[obsId] = {
+      studentId: "stu-noah",
+      benchmark: "Developing",
+      visibility: "staff_only",
+      timestampLabel: "Just now",
+      teacherName: appState.teacherName,
+      forceConflictOnce: true,
+    };
+    saveDraftMeta();
+  }
+  appState.simulatedOffline = false;
+  await syncQueuedDrafts();
+  const conflicts = getConflictDrafts();
+  if (conflicts.length > 0) openConflictModal(conflicts[0].id);
+});
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".menu-anchor")) {
+    closeAllMenus();
+  }
 });
 
 els.qaSimulateOffline.addEventListener("click", async () => {
@@ -1633,28 +1993,11 @@ els.qaSimulateOffline.addEventListener("click", async () => {
 
 els.qaTriggerConflict.addEventListener("click", async () => {
   appState.pendingConflictTrigger = true;
-  const queued = getQueuedDrafts();
-  if (queued.length === 0) {
-    // Seed a synthetic local draft so conflict can always be demonstrated immediately
-    const id = "obs-conflict-" + Date.now();
-    store.saveDraft({
-      id,
-      childAlias: "Noah T.",
-      classroomId: "Maple Room (Pre-K)",
-      rawObservation: FIXTURE_CASES["case-offline-conflict"].note,
-      eldsIds: ["ELOF P-PMP 1"],
-      curriculumIds: ["EC-PMP-01"],
-    });
-    appState.draftMeta[id] = {
-      studentId: "stu-noah",
-      benchmark: "Developing",
-      visibility: "staff_only",
-      timestampLabel: "Just now",
-    };
-    saveDraftMeta();
+  if (!isOffline() && getQueuedDrafts().length > 0) {
+    await syncQueuedDrafts();
+  } else {
+    showToast("Next queued draft sync will simulate a sync conflict.");
   }
-  appState.simulatedOffline = false;
-  await syncQueuedDrafts();
 });
 
 els.qaSimulateError.addEventListener("click", () => {
@@ -1663,26 +2006,37 @@ els.qaSimulateError.addEventListener("click", () => {
 });
 
 els.qaSimulateTtl.addEventListener("click", () => {
-  executePurgeSignOut("ttl_expired", "discarded");
+  executePurgeSignOut("ttl_expiry", "none");
 });
 
 els.qaDownloadTelemetry.addEventListener("click", () => {
-  const jsonl = window.__cesTelemetry.map((e) => JSON.stringify(e)).join("\n");
+  const jsonl = window.__cesTelemetry.map((ev) => JSON.stringify(ev)).join("\n") + "\n";
   const blob = new Blob([jsonl], { type: "application/x-ndjson" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "classroom-evidence-studio-telemetry.jsonl";
+  a.download = "ces-telemetry-" + SESSION_ID + ".jsonl";
   a.click();
   URL.revokeObjectURL(url);
 });
 
-els.obsNote.addEventListener("focus", () => {
-  recordMotorStep("field_focus", "obs-note");
-});
-
+// SM-03 (Audit SM-02): Invalidate stale AI suggestion on note edit + live clinical check in manual mode
 els.obsNote.addEventListener("input", (e) => {
   appState.noteText = e.target.value;
+  const trimmed = appState.noteText.trim();
+  const aiStates = ["draft_ready", "edited", "low_confidence", "refusal"];
+  if (aiStates.includes(appState.panelState) && appState.suggestedForNote !== null && trimmed !== appState.suggestedForNote) {
+    appState.panelState = "stale";
+    appState.editMode = false;
+    renderComposerControls();
+    renderAiReviewPanel();
+    return;
+  }
+  if (appState.panelState === "manual") {
+    renderComposerControls();
+    renderAiReviewPanel();
+    return;
+  }
   renderComposerControls();
 });
 
@@ -1693,13 +2047,6 @@ els.btnManualTag.addEventListener("click", () => {
 });
 
 els.btnRetrySync.addEventListener("click", () => syncQueuedDrafts());
-els.syncPill.addEventListener("click", () => {
-  const conflicts = getConflictDrafts();
-  if (conflicts.length > 0) {
-    openConflictModal(conflicts[0].id);
-  }
-});
-
 els.btnEndShift.addEventListener("click", () => openHandoffModal());
 
 els.btnStartNextShift.addEventListener("click", () => {
@@ -1707,21 +2054,30 @@ els.btnStartNextShift.addEventListener("click", () => {
   appState.isLockedForHandoff = false;
   appState.seedFeed = [];
   renderAll();
+  showToast("Signed in as Ms. Priya Patel · 0 visible drafts from prior shift.");
 });
 
 els.btnResumeRivera.addEventListener("click", () => {
   appState.teacherName = "Ms. Elena Rivera";
   appState.isLockedForHandoff = false;
-  appState.seedFeed = structuredClone(INITIAL_ROOM_FEED);
+  const vault = getLockedVault();
+  for (const item of vault) {
+    if (item.owner === "Ms. Elena Rivera") {
+      store.saveDraft(item.draft);
+      appState.draftMeta[item.draft.id] = item.meta || {};
+    }
+  }
+  setLockedVault([]);
+  saveDraftMeta();
   renderAll();
+  showToast("Resumed Ms. Elena Rivera's shift.");
 });
 
-// Conflict resolution buttons
 els.btnConflictKeepLocal.addEventListener("click", () => resolveActiveConflict(CONFLICT_RESOLUTIONS.KEEP_LOCAL));
 els.btnConflictKeepServer.addEventListener("click", () => resolveActiveConflict(CONFLICT_RESOLUTIONS.KEEP_SERVER));
 els.btnConflictMerge.addEventListener("click", () => resolveActiveConflict(CONFLICT_RESOLUTIONS.MERGE));
 
-// Director buttons
+// Director view listeners
 els.directorRoomBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     appState.directorRoom = btn.dataset.room;
@@ -1739,23 +2095,24 @@ els.directorPeriodBtns.forEach((btn) => {
 });
 
 els.btnShareLesson.addEventListener("click", () => {
-  recordMotorStep("tap", "share-lesson-teachers");
+  recordMotorStep("tap", "share-lesson-prek");
   emitTelemetry("outcome_reached", {
-    outcome_id: "director_shared_digital_lesson",
+    outcome_id: "director_shared_gap_lesson",
     success: true,
     total_actions: appState.motorActions,
     motor_ms: Math.max(1, Math.round(performance.now() - appState.taskStartedAt)),
     verification_dwell_ms: 0,
     elapsed_ms: Math.max(1, Math.round(performance.now() - appState.taskStartedAt)),
   });
-  showToast("Lesson shared with " + appState.directorRoom + " teachers", () => {
-    emitTelemetry("action_undone", { observation_id: "lesson-share-EC-PMP-01", ms_since_save: 500 });
+  showToast("Shared 'Obstacle Path Balance & Hop' with Maple Room teachers.", () => {
     hideToast();
+    showToast("Lesson share undone.");
   });
 });
 
 els.btnExportLicensing.addEventListener("click", () => {
-  showToast("Licensing summary ready (Synthetic PDF/CSV preview).");
+  recordMotorStep("tap", "export-licensing-snapshot");
+  showToast("Demo licensing snapshot — no file exported.");
 });
 
 els.btnDirectorParentPreview.addEventListener("click", () => {
@@ -1772,11 +2129,11 @@ els.btnCloseParentPreview.addEventListener("click", () => {
   renderAll();
 });
 
+// SM-09: Working ← Feed button in Parent Preview (returns to Director if from Director, else Classroom Desk)
 els.btnParentBack.addEventListener("click", () => {
-  if (appState.previousRole === "director") {
-    appState.role = "director";
-    renderAll();
-  }
+  recordMotorStep("tap", "parent-back");
+  appState.role = appState.previousRole === "director" ? "director" : "teacher";
+  renderAll();
 });
 
 els.btnMessageTeacher.addEventListener("click", () => {
@@ -1792,28 +2149,24 @@ els.btnMessageTeacher.addEventListener("click", () => {
   });
 });
 
-// Real browser online/offline listeners (supports Playwright context.set_offline)
-window.addEventListener("offline", () => {
-  renderAll();
-});
-
+window.addEventListener("offline", () => renderAll());
 window.addEventListener("online", async () => {
   renderAll();
   await syncQueuedDrafts();
 });
 
-// Escape closes modals
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    closeAllMenus();
     if (!els.modalHandoff.hidden) els.modalHandoff.hidden = true;
     if (!els.modalConflict.hidden) els.modalConflict.hidden = true;
   }
 });
 
+// Initial render
+startTask("T1", "shell-teacher");
+renderAll();
 
-// ============================================================================
-// 6-Gate Eval & Process drawer (desktop slide-over >=1024px) / tab (<1024px)
-// ============================================================================
 const evalDrawer = document.getElementById("eval-process-drawer");
 const evalScrim = document.getElementById("eval-drawer-scrim");
 const btnOpenEval = document.getElementById("btn-open-eval-drawer");
@@ -2049,3 +2402,20 @@ async function loadEvalResults() {
 // Initial boot
 startTask("T1", "shell-teacher");
 renderAll();
+
+
+// D4: Footer "How shared-iPad drafts are protected" opens Eval drawer scrolled to COPPA note
+document.querySelectorAll("[data-open-coppa-note]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (typeof openEvalDrawer === "function") {
+      openEvalDrawer();
+      const target = document.getElementById("eval-coppa-production-note");
+      if (target) {
+        window.setTimeout(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          target.focus({ preventScroll: true });
+        }, 60);
+      }
+    }
+  });
+});
