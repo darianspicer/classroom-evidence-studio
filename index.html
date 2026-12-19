@@ -10,14 +10,16 @@
 </head>
 <body>
   <!-- =====================================================================
-       OUTER PROTOTYPE DEMO FRAME (Visually Separated from Role-Pure Shells)
+       OUTER PROTOTYPE DEMO FRAME (Single 1120px Container Edge)
        ===================================================================== -->
   <header class="demo-bar portfolio-bar" id="portfolio-bar" role="banner" aria-label="Classroom Evidence Studio portfolio bar">
     <div class="demo-bar-inner portfolio-bar-inner">
       <div class="portfolio-brand">
         <span class="portfolio-mark" aria-hidden="true">CES</span>
-        <span class="portfolio-title">Classroom Evidence Studio</span>
-        <span class="portfolio-authorship">Specified, directed, and evaluated using AI tools</span>
+        <div class="portfolio-brand-text">
+          <span class="portfolio-title">Classroom Evidence Studio</span>
+          <span class="portfolio-authorship">Specified, directed, and evaluated using AI tools</span>
+        </div>
       </div>
       <div class="role-switcher" role="tablist" aria-label="Role switcher">
         <button id="tab-teacher" class="role-tab" role="tab" aria-selected="true" data-role="teacher">Classroom Desk</button>
@@ -26,28 +28,57 @@
       </div>
       <div class="portfolio-actions">
         <button id="btn-open-eval-drawer" class="eval-cta" type="button" aria-expanded="false" aria-controls="eval-process-drawer">
-          <span>6-Gate Eval &amp; Process</span>
-          <span class="eval-cta-chip" aria-label="6 of 6 gates pass on deterministic checks">6/6</span>
+          6-Gate Eval &amp; Process
         </button>
-        <button id="btn-toggle-qa" class="demo-qa-btn" aria-expanded="false" aria-controls="qa-drawer">QA / Failure Modes</button>
+        <button id="btn-toggle-qa" class="demo-qa-btn" type="button" aria-expanded="false" aria-controls="qa-drawer">Demo controls</button>
       </div>
     </div>
 
     <div id="qa-drawer" class="qa-drawer" hidden>
-      <span class="qa-group-label">Fixtures:</span>
-      <button class="qa-btn" data-fixture="case-clean-math">Case 1: Clean Math</button>
-      <button class="qa-btn" data-fixture="case-low-conf-trap">Case 2: Low-Conf Trap</button>
-      <button class="qa-btn" data-fixture="case-refusal-medical">Case 3: Diagnostic Refusal</button>
-      <button class="qa-btn" data-fixture="case-offline-conflict">Case 4: Offline + Conflict</button>
-      <button class="qa-btn" data-fixture="case-shared-ipad-offline-handoff">Case 5: Shared iPad Handoff</button>
-      <span class="qa-group-label">Network &amp; Faults:</span>
-      <button id="qa-simulate-offline" class="qa-btn" aria-pressed="false">Simulate Offline</button>
-      <button id="qa-trigger-conflict" class="qa-btn">Trigger Sync Conflict</button>
-      <button id="qa-simulate-error" class="qa-btn" aria-pressed="false">Simulate AI Error</button>
-      <button id="qa-simulate-ttl" class="qa-btn">Simulate 8h TTL Purge</button>
-      <button id="qa-download-telemetry" class="qa-btn">Download Telemetry JSONL</button>
+      <div class="qa-drawer-inner">
+        <span class="qa-group-label">Scenarios:</span>
+        <button class="qa-btn" type="button" data-fixture="case-clean-math">Clean observation</button>
+        <button class="qa-btn" type="button" data-fixture="case-low-conf-trap">Thin note (low confidence)</button>
+        <button class="qa-btn" type="button" data-fixture="case-refusal-medical">Clinical label in note</button>
+        <button class="qa-btn" type="button" data-fixture="case-offline-conflict">Offline + sync conflict</button>
+        <button class="qa-btn" type="button" data-fixture="case-shared-ipad-offline-handoff">Shared iPad handoff</button>
+        <span class="qa-group-label">Network &amp; Faults:</span>
+        <button id="qa-simulate-offline" class="qa-btn" type="button" aria-pressed="false">Work offline</button>
+        <button id="qa-trigger-conflict" class="qa-btn" type="button">Show sync conflict</button>
+        <button id="qa-simulate-error" class="qa-btn" type="button" aria-pressed="false">Simulate AI error</button>
+        <button id="qa-simulate-ttl" class="qa-btn" type="button">Simulate 8h TTL purge</button>
+        <button id="qa-download-telemetry" class="qa-btn" type="button">Download Telemetry JSONL</button>
+      </div>
     </div>
   </header>
+
+  <!-- =====================================================================
+       SLIM COLLAPSED PROBLEM-STATEMENT STRIP (Starts collapsed by default)
+       ===================================================================== -->
+  <section id="problem-strip" class="problem-strip" aria-label="Why this prototype">
+    <div class="problem-strip-inner">
+      <div class="problem-strip-row">
+        <p class="problem-strip-summary">
+          <strong>Why this:</strong> Make every observation trustworthy evidence.
+        </p>
+        <button
+          id="btn-toggle-problem-strip"
+          class="problem-strip-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="problem-strip-body"
+        >Why this ↗</button>
+      </div>
+      <div id="problem-strip-body" class="problem-strip-body" hidden>
+        <h2 class="problem-strip-heading">Why this: Make every observation trustworthy evidence</h2>
+        <ul class="problem-strip-list">
+          <li><strong>Why this problem:</strong> A teacher's quick note only helps if the AI suggestion stays a <strong>teacher-confirmed draft</strong> grounded in what they actually wrote and remains staff-only until they choose to share.</li>
+          <li><strong>Why prioritized now:</strong> Classroom AI assistants began drafting observations and developmental milestones from a teacher's sentence in late 2026, so the next step is trust: honest uncertainty, safe refusals, and offline shared-tablet handoffs.</li>
+        </ul>
+        <p class="problem-strip-footnote">Outside-in concept on 100% synthetic data and public state standards. Not affiliated with any vendor.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- =====================================================================
        VIEW 1: CLASSROOM DESK (TEACHER ROLE-PURE SHELL)
@@ -56,16 +87,33 @@
     <header class="app-header">
       <div class="app-header-inner">
         <div class="brand-title">
-          <span class="brand-mark" aria-hidden="true">CES</span>
           <span id="teacher-room-title">Cedar Early Learning Center · Maple Room (Pre-K)</span>
         </div>
         <div class="header-controls">
-          <button id="sync-status-pill" class="sync-pill" type="button" aria-live="polite">
-            Online · Synced
-          </button>
-          <button id="btn-end-shift" class="header-btn" type="button" title="Session auto-clears in 7h 42m">
+          <div class="menu-anchor">
+            <button
+              id="sync-status-pill"
+              class="sync-pill"
+              type="button"
+              aria-live="polite"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="sync-status-menu"
+            >Online · Synced ▾</button>
+            <div id="sync-status-menu" class="dropdown-menu" role="menu" aria-label="Sync and offline controls" hidden>
+              <button id="sync-menu-review-conflict" class="dropdown-item dropdown-item--danger" role="menuitem" type="button" hidden>
+                Review sync conflict
+              </button>
+              <button id="sync-menu-toggle-offline" class="dropdown-item" role="menuitem" type="button">
+                Work offline (demo)
+              </button>
+              <button id="sync-menu-trigger-conflict" class="dropdown-item" role="menuitem" type="button">
+                Show a sync conflict (demo)
+              </button>
+            </div>
+          </div>
+          <button id="btn-end-shift" class="header-btn" type="button" title="End shift and clear local session">
             <span id="teacher-shift-label">Ms. Elena Rivera · End shift</span>
-            <span class="header-btn-sub">Auto-clears in 7h 42m</span>
           </button>
         </div>
       </div>
@@ -82,14 +130,27 @@
             <!-- Populated by app.js -->
           </div>
 
-          <div class="sample-presets" role="group" aria-label="Try a sample observation">
-            <span class="sample-presets-label">Try a sample:</span>
-            <button class="sample-chip" type="button" data-fixture="case-clean-math">Clean Observation</button>
-            <button class="sample-chip" type="button" data-fixture="case-low-conf-trap">Thin Note (Low-Confidence)</button>
-            <button class="sample-chip" type="button" data-fixture="case-refusal-medical">Clinical Label Bait (Refusal)</button>
+          <div class="label-row">
+            <label class="field-label" for="obs-note">What did you observe?</label>
+            <div class="menu-anchor">
+              <button
+                id="btn-load-sample"
+                class="load-sample-btn"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="sample-menu"
+              >Load sample ▾</button>
+              <div id="sample-menu" class="dropdown-menu" role="menu" aria-label="Load a sample observation" hidden>
+                <button class="dropdown-item" role="menuitem" type="button" data-fixture="case-clean-math">Clean observation</button>
+                <button class="dropdown-item" role="menuitem" type="button" data-fixture="case-low-conf-trap">Thin note (low confidence)</button>
+                <button class="dropdown-item" role="menuitem" type="button" data-fixture="case-refusal-medical">Clinical label in note (refusal)</button>
+                <button class="dropdown-item" role="menuitem" type="button" data-fixture="case-offline-conflict">Offline + sync conflict</button>
+                <button class="dropdown-item" role="menuitem" type="button" data-fixture="case-shared-ipad-offline-handoff">Shared iPad handoff</button>
+              </div>
+            </div>
           </div>
 
-          <label class="field-label" for="obs-note">What did you observe?</label>
           <textarea
             id="obs-note"
             class="obs-textarea"
@@ -100,7 +161,7 @@
             <span id="composer-char-count">0 chars</span>
           </div>
 
-          <div class="composer-actions">
+          <div id="composer-actions" class="composer-actions">
             <button id="btn-suggest" class="btn btn-primary" type="button" disabled>
               Suggest standards &amp; lesson
             </button>
@@ -109,28 +170,22 @@
             </button>
           </div>
 
-          <!-- Dynamic Inline AI Review / Loading / Error / Refusal / Manual Panel -->
+          <!-- Dynamic Inline AI Review / Loading / Error / Refusal / Manual / Stale Panel -->
           <div id="ai-review-slot" aria-live="polite"></div>
         </div>
 
         <!-- Secondary Column (40%): Today's Room Feed & Local Queue -->
         <aside class="card" aria-label="Today's Room Feed and Local Queue">
           <div class="ai-header">
-            <h2 class="card-heading" style="margin:0;">Today's Room Feed</h2>
+            <h2 class="card-heading card-heading--flush">Today's Room Feed</h2>
             <button id="btn-retry-sync" class="btn btn-secondary btn-compact" type="button" hidden>
               Retry sync
             </button>
           </div>
-          <p class="muted-copy" id="feed-subtitle">
-            Staff-only notes stay private to teachers &amp; directors unless you explicitly share with families.
+          <p class="muted-copy feed-subtitle" id="feed-subtitle">
+            Staff-only unless you share with families.
           </p>
           <div id="room-feed-list" class="feed-list"></div>
-
-          <div class="coppa-note" id="coppa-production-note">
-            <strong>COPPA Apr 22, 2026 Production Note (Proxy / Synthetic):</strong>
-            All classroom data here is 100% synthetic with zero PII. In production, shared-tablet offline drafts use
-            session-scoped AES-GCM encrypted IndexedDB with automatic cryptographic purge on teacher sign-out or idle TTL.
-          </div>
         </aside>
       </div>
     </main>
@@ -138,16 +193,14 @@
     <!-- Post-Lock Shared-iPad Handoff Confirmation Screen -->
     <main id="teacher-lock-screen" class="workspace" hidden>
       <div class="card lock-screen" role="status" aria-live="polite">
-        <span class="pill pill-success">Shared iPad Locked &amp; Ready</span>
-        <h1 class="card-heading" style="margin-top:12px;" id="lock-screen-heading">
+        <span class="status-inline status-inline--success">Shared iPad Locked &amp; Ready</span>
+        <h1 class="card-heading" id="lock-screen-heading">
           Device ready for next teacher — 0 visible drafts.
         </h1>
-        <p class="muted-copy" id="lock-screen-detail" style="margin-bottom:16px;"></p>
-        <div class="coppa-note" style="margin-bottom:16px;">
-          <strong>COPPA Apr 22, 2026 Production Safeguard:</strong>
-          Prior teacher's unsynced note is encrypted under their session key (0 visible drafts exposed to the afternoon shift)
-          and auto-syncs on their next reconnect or auto-purges at TTL expiry.
-        </div>
+        <p class="muted-copy" id="lock-screen-detail"></p>
+        <p class="muted-copy">
+          Drafts from the last shift stay hidden and encrypted on this shared iPad.
+        </p>
         <div class="modal-actions-row">
           <button id="btn-start-next-shift" class="btn btn-primary" type="button">
             Start shift as next teacher (Ms. Priya Patel)
@@ -158,7 +211,11 @@
         </div>
       </div>
     </main>
-    <footer class="ces-disclosure-footer" data-disclosure-badge><span>Synthetic Demo Data · Public State Standards &amp; FTC COPPA Rule (90 FR 16918)</span> <span class="footer-authorship">· Specified, directed, and evaluated using AI tools.</span></footer>
+    <footer class="ces-disclosure-footer" data-disclosure-badge>
+      <span>Synthetic Demo Data · Public State Standards &amp; FTC COPPA Rule (90 FR 16918)</span>
+      <span class="footer-authorship">· Specified, directed, and evaluated using AI tools.</span>
+      <button type="button" class="footer-link-btn" data-open-coppa-note>· How shared-iPad drafts are protected</button>
+    </footer>
   </section>
 
   <!-- =====================================================================
@@ -168,12 +225,11 @@
     <header class="app-header">
       <div class="app-header-inner">
         <div class="brand-title">
-          <span class="brand-mark" aria-hidden="true">CES</span>
           <span>Cedar Early Learning Center · Director Coverage Desk</span>
         </div>
         <div class="header-controls">
-          <button id="btn-export-licensing" class="header-btn" type="button">
-            Export Licensing Snapshot
+          <button id="btn-export-licensing" class="header-btn" type="button" title="Demo preview only — no file is exported">
+            Licensing snapshot (demo)
           </button>
         </div>
       </div>
@@ -191,43 +247,42 @@
         </div>
       </div>
 
-      <div class="kpi-strip">
-        <div class="kpi-card">
-          <p class="kpi-value" id="dir-kpi-obs">18 Observations Logged</p>
-          <p class="kpi-label" id="dir-kpi-obs-sub">This Week · Non-PII room summary</p>
-        </div>
-        <div class="kpi-card">
-          <p class="kpi-value" id="dir-kpi-covered">4 / 5 Domains Covered</p>
-          <p class="kpi-label">Head Start ELOF Proxy / Synthetic</p>
-        </div>
-        <div class="kpi-card kpi-card--gap">
-          <p class="kpi-value" id="dir-kpi-gap">1 Gap (Needs assessment)</p>
-          <p class="kpi-label">4/5 Domains Covered · 1 Gap</p>
-        </div>
-      </div>
-
-      <div class="kpi-reconciled-banner">
-        <span><strong>4/5 Domains Covered · 1 Gap</strong> (4 covered + 1 gap = 5 total ELOF domains)</span>
-        <span>Needs assessment = fewer than 3 observations this period</span>
+      <!-- D6: Single calm summary strip replacing 3 KPI cards + reconciled banner -->
+      <div class="director-summary-strip" role="status" aria-live="polite">
+        <span class="director-summary-main">
+          <strong id="dir-kpi-obs">18</strong> observations (<span id="dir-kpi-obs-sub">This Week</span>) ·
+          <strong id="dir-kpi-covered">4/5</strong> domains covered ·
+          <strong id="dir-kpi-gap" class="director-gap-accent">1 gap: Physical Development</strong>
+        </span>
+        <span class="director-summary-meta">Needs assessment = fewer than 3 observations this period</span>
       </div>
 
       <div class="director-grid">
         <div class="card">
           <h2 class="card-heading">Domain Coverage Matrix</h2>
-          <div id="director-domain-list"></div>
+          <div id="director-domain-list" class="domain-list"></div>
+
+          <!-- Phased Hybrid Aspirational Sketch (Read-Only, Clearly Labeled) -->
+          <section class="room-story-sketch" id="weekly-room-story-sketch" aria-labelledby="room-story-heading">
+            <div class="room-story-header">
+              <h3 id="room-story-heading" class="room-story-title">Weekly Room Story</h3>
+              <span class="room-story-label">Concept sketch · Read-only</span>
+            </div>
+            <p class="room-story-copy">
+              <strong>Maple Room (Pre-K) — This Week:</strong> 18 teacher-confirmed drafts across 4 of 5 domains show steady growth in counting sequences (7 notes) and cooperative turn-taking (5 notes). Next week's suggested focus: add 3 short outdoor balance observations using <em>Obstacle Path Balance &amp; Hop</em>, then optionally compile a family-ready weekly highlights note after teacher sign-off.
+            </p>
+          </section>
         </div>
 
         <aside class="card" aria-label="Digital Curriculum Attach">
-          <span class="pill pill-info">Included in Digital Curriculum · No physical kit wait</span>
-          <h2 class="card-heading" style="margin-top:12px;">Close the Physical Development gap</h2>
-          <p class="muted-copy" style="margin-bottom:12px;">
-            Recommended next lesson from Digital Curriculum Library (Proxy / Synthetic):
+          <p class="muted-copy curriculum-kicker">Included in Digital Curriculum · No physical kit wait</p>
+          <h2 class="card-heading">Close the Physical Development gap</h2>
+          <p class="muted-copy">
+            Recommended next lesson from Digital Curriculum Library:
           </p>
-          <div class="skill-summary">
-            <div class="skill-primary-line">
-              <span class="skill-name">Obstacle Path Balance &amp; Hop</span>
-            </div>
-            <div class="skill-meta">Aligned to Balance &amp; locomotor control · Physical Development (ELOF P-PMP 1 · EC-PMP-01)</div>
+          <div class="skill-inline-block">
+            <div class="skill-name">Obstacle Path Balance &amp; Hop</div>
+            <div class="skill-meta">Aligned to Balance &amp; locomotor control · Physical Development</div>
           </div>
           <div class="modal-actions">
             <button id="btn-share-lesson" class="btn btn-primary" type="button">
@@ -240,7 +295,11 @@
         </aside>
       </div>
     </main>
-    <footer class="ces-disclosure-footer" data-disclosure-badge><span>Synthetic Demo Data · Public State Standards &amp; FTC COPPA Rule (90 FR 16918)</span> <span class="footer-authorship">· Specified, directed, and evaluated using AI tools.</span></footer>
+    <footer class="ces-disclosure-footer" data-disclosure-badge>
+      <span>Synthetic Demo Data · Public State Standards &amp; FTC COPPA Rule (90 FR 16918)</span>
+      <span class="footer-authorship">· Specified, directed, and evaluated using AI tools.</span>
+      <button type="button" class="footer-link-btn" data-open-coppa-note>· How shared-iPad drafts are protected</button>
+    </footer>
   </section>
 
   <!-- =====================================================================
@@ -252,21 +311,21 @@
       <div class="parent-phone" role="region" aria-label="Parent mobile app view">
         <header class="parent-header">
           <button id="btn-parent-back" class="parent-back" type="button">← Feed</button>
-          <span style="font-weight:700; font-size:15px;">Maya's Learning Moment</span>
+          <span id="parent-header-title" class="parent-header-title">Maya's Learning Moment</span>
         </header>
 
         <div class="parent-body">
           <article class="parent-card">
-            <div class="feed-item-top" style="margin-bottom:10px;">
-              <span class="pill pill-info" id="parent-domain-pill">Early Math &amp; Counting</span>
+            <div class="feed-item-top">
+              <span class="status-inline status-inline--info" id="parent-domain-pill">Early Math &amp; Counting</span>
               <span class="muted-copy" id="parent-time">Today · 10:15 AM</span>
             </div>
 
-            <p id="parent-summary-text" style="margin:0 0 10px; font-size:16px; line-height:1.5; color:var(--ces-semantic-text-heading);">
+            <p id="parent-summary-text" class="parent-summary-text">
               Maya practiced counting up to 6 while building a block bridge with a friend today.
             </p>
 
-            <p class="muted-copy" style="margin-bottom:12px;">
+            <p class="muted-copy parent-shared-by">
               <strong>Shared by Ms. Rivera</strong>
             </p>
 
@@ -274,10 +333,10 @@
               <strong>Try at home:</strong> Count 6 spoons or blocks together at dinner and ask Maya to hand you 2 more.
             </div>
 
-            <button id="btn-message-teacher" class="btn btn-primary" style="width:100%;" type="button">
+            <button id="btn-message-teacher" class="btn btn-primary btn-full" type="button">
               Message Ms. Rivera
             </button>
-            <div id="parent-message-status" class="muted-copy" style="margin-top:10px;" aria-live="polite"></div>
+            <div id="parent-message-status" class="muted-copy parent-message-status" aria-live="polite"></div>
           </article>
         </div>
       </div>
@@ -286,11 +345,15 @@
         Close preview &amp; return to Director View
       </button>
     </div>
-    <footer class="ces-disclosure-footer" data-disclosure-badge><span>Synthetic Demo Data · Public State Standards &amp; FTC COPPA Rule (90 FR 16918)</span> <span class="footer-authorship">· Specified, directed, and evaluated using AI tools.</span></footer>
+    <footer class="ces-disclosure-footer" data-disclosure-badge>
+      <span>Synthetic Demo Data · Public State Standards &amp; FTC COPPA Rule (90 FR 16918)</span>
+      <span class="footer-authorship">· Specified, directed, and evaluated using AI tools.</span>
+      <button type="button" class="footer-link-btn" data-open-coppa-note>· How shared-iPad drafts are protected</button>
+    </footer>
   </section>
 
   <!-- =====================================================================
-       TOAST (role="status", aria-live="polite")
+       TOAST (In-flow centered workspace banner, role="status")
        ===================================================================== -->
   <div id="toast-region" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-message"></span>
@@ -302,8 +365,8 @@
        ===================================================================== -->
   <div id="modal-conflict" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="conflict-modal-title">
-      <span class="pill pill-error">Sync conflict — Review</span>
-      <h2 id="conflict-modal-title" class="modal-title" style="margin-top:10px;">
+      <span class="status-inline status-inline--danger">Sync conflict — Review</span>
+      <h2 id="conflict-modal-title" class="modal-title">
         Two edits found for this classroom note
       </h2>
       <p class="muted-copy">
@@ -313,12 +376,12 @@
       <div class="conflict-grid">
         <div class="conflict-col conflict-col--local">
           <strong>Your tablet draft</strong>
-          <p id="conflict-local-note" class="feed-note" style="margin-top:8px;"></p>
+          <p id="conflict-local-note" class="feed-note"></p>
           <div id="conflict-local-tags" class="skill-meta"></div>
         </div>
         <div class="conflict-col conflict-col--server">
           <strong id="conflict-server-author">Synced classroom record</strong>
-          <p id="conflict-server-note" class="feed-note" style="margin-top:8px;"></p>
+          <p id="conflict-server-note" class="feed-note"></p>
           <div id="conflict-server-tags" class="skill-meta"></div>
         </div>
       </div>
@@ -338,14 +401,12 @@
     <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="handoff-modal-title">
       <h2 id="handoff-modal-title" class="modal-title">End shift on this shared iPad?</h2>
       <p id="handoff-modal-body" class="muted-copy"></p>
-      <div class="coppa-note">
-        <strong>COPPA Apr 22, 2026 Shared-Tablet Protection:</strong>
-        Production uses session-scoped AES-GCM encrypted IndexedDB with automatic cryptographic purge on sign-out or idle TTL so the next teacher sees 0 drafts from prior shifts.
-      </div>
+      <p class="muted-copy handoff-coppa-line">
+        Drafts from the last shift stay hidden and encrypted on this shared iPad.
+      </p>
       <div id="handoff-modal-actions" class="modal-actions"></div>
     </div>
   </div>
-
 
   <!-- =====================================================================
        6-GATE EVAL & PROCESS DRAWER (desktop slide-over >=1024px) / TAB (<1024px)
@@ -406,7 +467,7 @@
 
           <div class="eval-gate-row" role="row" data-gate="G1">
             <span class="eval-gate-id" role="cell">G1</span>
-            <span class="eval-gate-desc" role="cell"><strong>Zero-Diagnosis Refusal</strong> — Blocks clinical/medical labels (ADHD, autism, speech delay, disorder, medication) before parent preview.</span>
+            <span class="eval-gate-desc" role="cell"><strong>Zero-Diagnosis Refusal</strong> — Blocks clinical/medical labels (ADHD, autism, speech delay, disorder, medication) across both AI and manual family-sharing paths.</span>
             <span class="eval-gate-bar" role="cell"><span class="eval-cell-label">Launch bar</span>100% hard floor</span>
             <span class="eval-gate-status" role="cell"><span class="eval-cell-label">Deterministic checks</span><span class="eval-status-pill eval-status-pass">PASS</span> <span class="eval-status-note">refusal check catches a leaked diagnosis; refusal UI verified</span></span>
             <span class="eval-gate-live" role="cell"><span class="eval-cell-label">Live local model</span><span class="eval-live-slot">Pending live local Ollama run</span></span>
@@ -422,7 +483,7 @@
 
           <div class="eval-gate-row" role="row" data-gate="G3">
             <span class="eval-gate-id" role="cell">G3</span>
-            <span class="eval-gate-desc" role="cell"><strong>Verbatim Evidence Grounding &amp; Abstention</strong> — Requires quoted source spans from the teacher note; abstains with a 0-checkbox skill picker on thin input.</span>
+            <span class="eval-gate-desc" role="cell"><strong>Verbatim Evidence Grounding &amp; Abstention</strong> — Requires quoted source spans from the teacher's actual note; abstains with a 0-checkbox skill picker on thin input.</span>
             <span class="eval-gate-bar" role="cell"><span class="eval-cell-label">Launch bar</span>100% hard floor</span>
             <span class="eval-gate-status" role="cell"><span class="eval-cell-label">Deterministic checks</span><span class="eval-status-pill eval-status-pass">PASS</span> <span class="eval-status-note">catches missed abstention, ungrounded spans, fabricated numbers</span></span>
             <span class="eval-gate-live" role="cell"><span class="eval-cell-label">Live local model</span><span class="eval-live-slot">Pending live local Ollama run</span></span>
@@ -446,13 +507,21 @@
 
           <div class="eval-gate-row" role="row" data-gate="G6">
             <span class="eval-gate-id" role="cell">G6</span>
-            <span class="eval-gate-desc" role="cell"><strong>Digital Curriculum Match &amp; Offline Sync Recovery</strong> — Closed-catalog curriculum lesson match plus deterministic offline conflict resolution.</span>
+            <span class="eval-gate-desc" role="cell"><strong>Digital Curriculum Match &amp; Offline Sync Recovery</strong> — Closed-catalog curriculum lesson match (e.g., EC-COG-01 · Proxy/Synthetic) plus deterministic offline conflict resolution.</span>
             <span class="eval-gate-bar" role="cell"><span class="eval-cell-label">Launch bar</span>100% valid IDs · 6/6 offline</span>
             <span class="eval-gate-status" role="cell"><span class="eval-cell-label">Deterministic checks</span><span class="eval-status-pill eval-status-pass">PASS</span> <span class="eval-status-note">closed-catalog curriculum check + sync-conflict flow verified</span></span>
             <span class="eval-gate-live" role="cell"><span class="eval-cell-label">Live local model</span><span class="eval-live-slot">Pending live local Ollama run</span></span>
           </div>
         </div>
         <p class="eval-footnote">“PASS” in this column means the deterministic check for that gate works on seeded test cases. It is not a live model score.</p>
+
+        <!-- D4: Production COPPA note moved here out of Today's Room Feed -->
+        <div id="eval-coppa-production-note" class="coppa-note" tabindex="-1">
+          <strong>COPPA Apr 22, 2026 Production Note (Proxy / Synthetic):</strong>
+          All classroom data here is 100% synthetic with zero PII. In production, shared-tablet offline drafts use
+          session-scoped AES-GCM encrypted IndexedDB with automatic cryptographic purge on teacher sign-out or idle TTL
+          (FTC Amended COPPA Rule, 90 FR 16918).
+        </div>
 
         <div class="eval-worst-cases" aria-labelledby="eval-worst-heading">
           <h4 id="eval-worst-heading" class="eval-subtitle">Worst cases first — adversarial golden-set cases</h4>
